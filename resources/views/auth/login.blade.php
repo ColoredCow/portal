@@ -10,7 +10,6 @@
                 <div class="card-body">
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
-                        @samlidp
 
                         <div class="form-group row">
                             <label for="email" class="col-sm-4 col-form-label text-md-right">{{ __('E-Mail Address') }}</label>
@@ -69,11 +68,4 @@
         </div>
     </div>
 </div>
-
-@php
-
-if (request('SAMLRequest', null)) {
-    session()->put('saml_request_for_website', true);
-}
-@endphp
 @endsection
