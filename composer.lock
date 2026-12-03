@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "eb81681c79883e3098b13ca4afca8cc7",
+    "content-hash": "e40cf9e7a93539024b990338867bcab1",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -347,64 +347,6 @@
                 }
             ],
             "time": "2026-09-06T14:11:38+00:00"
-        },
-        {
-            "name": "codegreencreative/laravel-samlidp",
-            "version": "v5.4.0",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/codegreencreative/laravel-samlidp.git",
-                "reference": "f48a0ca9868ef7d8c2d8e996b6fb4ac03488dcf8"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/codegreencreative/laravel-samlidp/zipball/f48a0ca9868ef7d8c2d8e996b6fb4ac03488dcf8",
-                "reference": "f48a0ca9868ef7d8c2d8e996b6fb4ac03488dcf8",
-                "shasum": ""
-            },
-            "require": {
-                "ext-zlib": "*",
-                "illuminate/routing": "^7.0|^8.0|^9.0|^10.0|^11.0|^12.0|^13.0",
-                "illuminate/support": "^7.0|^8.0|^9.0|^10.0|^11.0|^12.0|^13.0",
-                "laravel/framework": "^7.0|^8.0|^9.0|^10.0|^11.0|^12.0|^13.0",
-                "litesaml/lightsaml": "^4.0",
-                "php": "^7.2.5|^8.0"
-            },
-            "require-dev": {
-                "laravel/pint": "^1.17"
-            },
-            "type": "library",
-            "extra": {
-                "laravel": {
-                    "providers": [
-                        "CodeGreenCreative\\SamlIdp\\LaravelSamlIdpServiceProvider"
-                    ]
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "CodeGreenCreative\\SamlIdp\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "description": "Make your PHP Laravel application an Identification Provider using SAML 2.0. This package allows you to implement your own Identification Provider (idP) using the SAML 2.0 standard to be used with supporting SAML 2.0 Service Providers (SP).",
-            "keywords": [
-                "SAML 2.0",
-                "SSO",
-                "acl",
-                "auth",
-                "idp",
-                "laravel",
-                "saml"
-            ],
-            "support": {
-                "issues": "https://github.com/codegreencreative/laravel-samlidp/issues",
-                "source": "https://github.com/codegreencreative/laravel-samlidp/tree/v5.4.0"
-            },
-            "time": "2026-02-23T14:43:59+00:00"
         },
         {
             "name": "composer/pcre",
@@ -3166,114 +3108,6 @@
             "time": "2026-11-04T12:45:07+00:00"
         },
         {
-            "name": "litesaml/lightsaml",
-            "version": "4.7.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/litesaml/lightsaml.git",
-                "reference": "3f8b7ffedf2d9009c748fc4cd2e15545c9219613"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/litesaml/lightsaml/zipball/3f8b7ffedf2d9009c748fc4cd2e15545c9219613",
-                "reference": "3f8b7ffedf2d9009c748fc4cd2e15545c9219613",
-                "shasum": ""
-            },
-            "require": {
-                "litesaml/schemas": "^3.0",
-                "php": "^8.1",
-                "psr/event-dispatcher": "^1.0",
-                "psr/log": "^3.0",
-                "robrichards/xmlseclibs": "^3.1.5",
-                "symfony/http-foundation": "^6.4.41|^7.4.13|^8.0.13"
-            },
-            "require-dev": {
-                "mockery/mockery": "^1.4.4",
-                "php-cs-fixer/shim": "^3.70",
-                "phpstan/phpstan": "^1.8",
-                "phpunit/phpunit": "^10.5.62",
-                "pimple/pimple": "~3.0",
-                "rector/rector": "^1.2.2"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "LightSaml\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "William",
-                    "email": "work@suppo.fr",
-                    "homepage": "https://github.com/william-suppo"
-                }
-            ],
-            "description": "SAML 2.0 PHP library",
-            "keywords": [
-                "SAML 2.0",
-                "Single Logout",
-                "Single SignOn",
-                "library",
-                "lightSAML",
-                "php"
-            ],
-            "support": {
-                "docs": "https://litesaml.github.io/cookbook/",
-                "issues": "https://github.com/litesaml/lightsaml/issues",
-                "source": "https://github.com/litesaml/lightsaml"
-            },
-            "time": "2026-10-16T15:42:00+00:00"
-        },
-        {
-            "name": "litesaml/schemas",
-            "version": "3.1.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/litesaml/schemas.git",
-                "reference": "11f0dec57cd55f7fd2378bf9f55ae6c7c38d15b7"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/litesaml/schemas/zipball/11f0dec57cd55f7fd2378bf9f55ae6c7c38d15b7",
-                "reference": "11f0dec57cd55f7fd2378bf9f55ae6c7c38d15b7",
-                "shasum": ""
-            },
-            "require": {
-                "php": "^8.1"
-            },
-            "require-dev": {
-                "phpstan/phpstan": "^2.1.5",
-                "phpunit/phpunit": "^10.1",
-                "squizlabs/php_codesniffer": "^3.10.2"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "LiteSaml\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "William",
-                    "email": "work@suppo.fr"
-                }
-            ],
-            "description": "Deliver schemas for Lite Saml library",
-            "support": {
-                "issues": "https://github.com/litesaml/schemas/issues",
-                "source": "https://github.com/litesaml/schemas/tree/3.1.1"
-            },
-            "time": "2025-02-23T10:38:31+00:00"
-        },
-        {
             "name": "maatwebsite/excel",
             "version": "3.1.70",
             "source": {
@@ -5825,48 +5659,6 @@
                 }
             ],
             "time": "2026-02-22T00:16:00+00:00"
-        },
-        {
-            "name": "robrichards/xmlseclibs",
-            "version": "3.1.5",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/robrichards/xmlseclibs.git",
-                "reference": "03062be78178cbb5e8f605cd255dc32a14981f92"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/robrichards/xmlseclibs/zipball/03062be78178cbb5e8f605cd255dc32a14981f92",
-                "reference": "03062be78178cbb5e8f605cd255dc32a14981f92",
-                "shasum": ""
-            },
-            "require": {
-                "ext-openssl": "*",
-                "php": ">= 5.4"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "RobRichards\\XMLSecLibs\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "BSD-3-Clause"
-            ],
-            "description": "A PHP library for XML Security",
-            "homepage": "https://github.com/robrichards/xmlseclibs",
-            "keywords": [
-                "security",
-                "signature",
-                "xml",
-                "xmldsig"
-            ],
-            "support": {
-                "issues": "https://github.com/robrichards/xmlseclibs/issues",
-                "source": "https://github.com/robrichards/xmlseclibs/tree/3.1.5"
-            },
-            "time": "2026-03-13T10:31:56+00:00"
         },
         {
             "name": "sentry/sentry",
