@@ -18,7 +18,6 @@
     "ext-gd": "*",
     "aws/aws-sdk-php": "^3.121",
     "bordoni/phpass": "dev-main",
-    "codegreencreative/laravel-samlidp": "^5.0",
     "google/apiclient": "^2.10",
     "laravel-notification-channels/google-chat": "^4.0",
     "laravel/framework": "^13.0",
