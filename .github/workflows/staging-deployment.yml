@@ -1,15 +1,19 @@
 name: Staging Deployment
 
 # Deploys to the new UAT server (PHP 8.5, MySQL 8.4, Node 24) on every push
-# to the branches below, using the copy of this file on the pushed branch.
-# - upgrade/laravel-13: deploys now.
-# - develop: develop keeps its own copy (old UAT) until upgrade/laravel-13 is
-#   merged into it; after that, develop deploys here. The UAT-New environment
-#   must then also allow develop.
+# to the branch below, using the copy of this file on the pushed branch.
 # To deploy again without a new push, re-run the last run from the Actions tab.
+#
+# TEMPORARY-UAT-BRANCH: deploys upgrade/laravel-13 while the Laravel 13 upgrade
+# is tested on its own branch. develop keeps its own copy (old UAT) meanwhile.
+# BEFORE MERGING upgrade/laravel-13 INTO develop:
+#   1. change the branch below back to develop,
+#   2. allow develop in the UAT-New environment (Settings > Environments),
+#   3. delete this TEMPORARY-UAT-BRANCH comment block.
+# The "UAT branch guard" check fails on pull requests into develop until then.
 on:
   push:
-    branches: [upgrade/laravel-13, develop]
+    branches: [upgrade/laravel-13]
 
 # One deploy at a time; a second run waits instead of overlapping.
 concurrency:
