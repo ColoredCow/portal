@@ -1,0 +1,77 @@
+name: UAT Manual Deployment
+
+# Manual only. This never runs on a push or a pull request.
+# Run it from the Actions tab (Run workflow, branch: upgrade/laravel-13) or with:
+#   gh workflow run uat-manual-deployment.yml --ref upgrade/laravel-13
+# It deploys the branch it is run from. The UAT-New environment accepts only
+# upgrade/laravel-13. GitHub needs this file on the default branch for the
+# Run workflow button to appear; the copy on the branch you run is the one used.
+on:
+  workflow_dispatch:
+
+# One deploy at a time; a second run waits instead of overlapping.
+concurrency:
+  group: uat-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: deploy
+    runs-on: ubuntu-latest
+
+    # New UAT server (cc-uat): PHP 8.5, MySQL 8.4, Node 24.
+    environment:
+      name: UAT-New
+      url: "https://uat.portal.coloredcow.com"
+
+    steps:
+    - name: Deploy ${{ github.ref_name }} to UAT
+      uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+      env:
+        SSH_BUILD_DIRECTORY: ${{ secrets.SSH_BUILD_DIRECTORY }}
+        SSH_POST_BUILD_SCRIPT: post_build_script.sh
+        DEPLOY_BRANCH: ${{ github.ref_name }}
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USERNAME }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        # cc-uat's ECDSA host key (the key type this action picks first).
+        fingerprint: "SHA256:f5kKm3R6bm3jHa2ZNTIJ4WGamFwHn1/yAVlw+nvAYHc"
+        command_timeout: 30m
+        envs: SSH_BUILD_DIRECTORY,SSH_POST_BUILD_SCRIPT,DEPLOY_BRANCH
+        script: |
+          set -e
+          cd "$SSH_BUILD_DIRECTORY"
+
+          echo "Enabling maintenance mode"
+          # Fails on the first deploy (no vendor/ yet), so it must not stop the run.
+          php artisan down || true
+
+          echo "Checking out $DEPLOY_BRANCH"
+          git fetch origin
+          git checkout -f "$DEPLOY_BRANCH"
+          git reset --hard "origin/$DEPLOY_BRANCH"
+
+          echo "Running composer"
+          composer install --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader
+          composer dump-autoload
+
+          echo "Building assets"
+          npm install
+          npm run build
+
+          echo "Running migrations"
+          php artisan migrate --force
+
+          echo "Optimizing Laravel app"
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+
+          echo "Disabling maintenance mode"
+          php artisan up
+
+          if test -f "$SSH_POST_BUILD_SCRIPT"; then
+            echo "Running post build script"
+            sh ./$SSH_POST_BUILD_SCRIPT
+          fi
