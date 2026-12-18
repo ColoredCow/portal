@@ -1,40 +1,61 @@
 name: Staging Deployment
+
+# Deploys to the new UAT server (PHP 8.5, MySQL 8.4, Node 24) on every push
+# to the branch below, using the copy of this file on the pushed branch.
+# To deploy again without a new push, re-run the last run from the Actions tab.
+#
+# TEMPORARY-UAT-BRANCH: deploys upgrade/laravel-13 while the Laravel 13 upgrade
+# is tested on its own branch. develop keeps its own copy (old UAT) meanwhile.
+# BEFORE MERGING upgrade/laravel-13 INTO develop:
+#   1. change the branch below back to develop,
+#   2. allow develop in the UAT-New environment (Settings > Environments),
+#   3. delete this TEMPORARY-UAT-BRANCH comment block.
+# The "UAT branch guard" check fails on pull requests into develop until then.
 on:
   push:
-    branches: [develop]
+    branches: [upgrade/laravel-13]
+
+# One deploy at a time; a second run waits instead of overlapping.
+concurrency:
+  group: uat-deploy
+  cancel-in-progress: false
 
 jobs:
   build:
     name: build
     runs-on: ubuntu-latest
 
-    # uses GitHub environment
     environment:
-      name: Staging
-      url: "https://uat.employee.coloredcow.com"
+      name: UAT-New
+      url: "https://uat.portal.coloredcow.com"
 
     steps:
-    - uses: actions/checkout@v2
-    - name: Deploy to staging
-      uses: appleboy/ssh-action@master
+    - name: Deploy ${{ github.ref_name }} to UAT
+      uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
       env:
         SSH_BUILD_DIRECTORY: ${{ secrets.SSH_BUILD_DIRECTORY }}
         SSH_POST_BUILD_SCRIPT: post_build_script.sh
+        DEPLOY_BRANCH: ${{ github.ref_name }}
       with:
         host: ${{ secrets.SSH_HOST }}
         username: ${{ secrets.SSH_USERNAME }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
-        envs: SSH_BUILD_DIRECTORY,SSH_POST_BUILD_SCRIPT
+        # The UAT server's ECDSA host key (the key type this action picks first).
+        fingerprint: "SHA256:f5kKm3R6bm3jHa2ZNTIJ4WGamFwHn1/yAVlw+nvAYHc"
+        command_timeout: 30m
+        envs: SSH_BUILD_DIRECTORY,SSH_POST_BUILD_SCRIPT,DEPLOY_BRANCH
         script: |
-          cd $SSH_BUILD_DIRECTORY
+          set -e
+          cd "$SSH_BUILD_DIRECTORY"
 
           echo "Enabling maintenance mode"
-          php artisan down
+          # Fails on the first deploy (no vendor/ yet), so it must not stop the run.
+          php artisan down || true
 
-          echo "Pulling latest code"
-          git checkout -f
-          git pull origin develop
-          php artisan migrate
+          echo "Checking out $DEPLOY_BRANCH"
+          git fetch origin
+          git checkout -f "$DEPLOY_BRANCH"
+          git reset --hard "origin/$DEPLOY_BRANCH"
 
           echo "Running composer"
           composer install --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader --no-dev
@@ -42,7 +63,10 @@ jobs:
 
           echo "Running npm"
           npm install
-          npm run production
+          npm run build
+
+          echo "Running migrations"
+          php artisan migrate --force
 
           echo "Optimizing Laravel app"
           php artisan config:cache

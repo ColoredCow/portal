@@ -12,6 +12,7 @@
 > - **🔴 `jordikroon/google-vision` blocks PHP 8 itself — not just L13.** Latest release is 1.8.2 (2019), pinned to PHP `^5.6 ‖ ^7.0`, with no Laravel dependency, pulling the abandoned `zendframework/zend-hydrator`. Composer will **not resolve** it on PHP 8.1, so it gates **Phase 1**, not a late phase. **Moved into Phase 0**: decouple/replace the OCR call in `app/Services/BookServices.php` with the official `google/cloud-vision` SDK (reachable via the existing `google/apiclient`).
 > - **🔴 `jgrossi/corcel` caps the ladder at Laravel 12.** Latest v9.0.0 supports `illuminate ^12` only — **no L13 release exists yet**. corcel is active in 4 files (`WebsiteUserService`, `RemoveUserFromWebsite`, `HasWebsiteUser` trait, HR `JobObserver`). **Phase 6 is gated** on a corcel L13 release, decoupling, or landing on **L12 as the interim target**. Decide before Phase 2 (see §1 caveat & Phase 6).
 > - **`codegreencreative/laravel-samlidp` is NOT removable** (the original §5.5 "no code refs / else remove" was wrong). It is an active SAML Identity Provider: `@samlidp` directive at `resources/views/auth/login.blade.php:13` plus `SAMLRequest` handling. v5.4.0 supports L13 — **reclassified to keep-and-bump**.
+>   - **Update 2026-12-03: removed.** The only service providers that used it, the coloredcow.com WordPress sites (production and UAT), no longer log in through SAML. Their login pages now use Google login directly. We removed the package, its config, the `samlidp` disk, the committed key pair in `storage/samlidp/`, and the `SAMLRequest` handling in the login view and `LoginController`.
 > - **Factory work is smaller than stated:** only the **6** root `database/factories` files use old-style `$factory->define()`; **all module factories are already class-based** (so "~16 in modules / 22 total" no longer applies). Of the 6, only **3 are real conversions** (`BookFactory`, `ClientFactory`, `SettingFactory`); the other 3 (`ApplicantFactory`, `JobFactory`, `RoundFactory`) reference `App\Models\HR\*` classes that no longer exist (models moved to `Modules/HR/Entities`) — **delete those, don't migrate them**.
 > - **PDF consolidation is larger than stated:** Snappy/PDF is used across **Invoice, Salary, LegalDocument and HR** (+ `app/Helpers/FileHelper.php`), not just HR. `barryvdh/laravel-snappy` v1.0.5 is itself L13-ready, but the **wkhtmltopdf binary** still must go; `niklasravnsborg/laravel-pdf` is abandoned.
 > - **Cleared for L13 (bump only):** `nwidart/laravel-modules` 13.0.0 · `owen-it/laravel-auditing` 14.0.3 · `maatwebsite/excel` 3.1.69 · `revolution/laravel-google-sheets` 7.2.0 (its L13 line needs **PHP 8.3**; large 5.6→7.x jump). Frontend: `laue` confirmed **Vue-2-only & abandoned** (replace); `vue-toastification` has Vue-3 support only in `2.0.0-rc.5` (**no stable release yet**).
@@ -119,8 +120,8 @@ Each phase closes with **two gates** — automated first, then manual.
 - [ ] Full PHPUnit suite green on **PHP 8.1**, Laravel 8.
 - [ ] Critical-flow Feature tests added per module; coverage not dropping.
 - [ ] `laravelcollective/html`, `consoletvs/charts`, `bordoni/phpass` removed; app boots.
-- [ ] Root factories resolved — 3 converted to class-based (`Book`, `Client`, `Setting`), 3 dead ones deleted (`Applicant`, `Job`, `Round`); `laravel/legacy-factories` removed (module factories already class-based).
-- [ ] PDF generation works through the chosen pure-PHP renderer across Invoice/Salary/LegalDocument/HR; wkhtmltopdf gone.
+- [x] Root factories resolved — 3 converted to class-based (`Book`, `Client`, `Setting`), 3 dead ones deleted (`Applicant`, `Job`, `Round`); `laravel/legacy-factories` removed (module factories already class-based). *Package removed in Nov 2026, after the L13 upgrade.*
+- [ ] PDF generation works through the chosen pure-PHP renderer across Invoice/Salary/LegalDocument/HR; wkhtmltopdf gone. *Nov 2026: code done. mPDF renders every PDF through `App\Services\PdfService` (settings in `config/pdf.php`); Snappy, `h4cc/wkhtmltopdf-amd64` and `niklasravnsborg/laravel-pdf` are gone. Tick this box once someone checks real invoices, appraisal letters, offer letters and NDAs on a running instance.*
 - [ ] `jordikroon/google-vision` replaced/decoupled; OCR works without a PHP-7-only dependency.
 - [ ] corcel target decision recorded (wait-for-L13 / decouple / interim-L12).
 - [ ] Staging DB seeded and refreshable.
@@ -373,7 +374,7 @@ See §2 rule 3. The `coloredcow-os-platform` (Django) service shares this MySQL 
 | `bordoni/phpass` | `dev-main` pin | No usage | Remove (P0) |
 | `jgrossi/corcel` | **Max Laravel 12** (v9.0.0); WP coupling | Active in 4 files (HR `JobObserver`, `WebsiteUserService`, `RemoveUserFromWebsite`, `HasWebsiteUser` trait) | **Blocks L13 (P6)** — decide P0: wait / decouple / interim-L12 |
 | `revolution/laravel-google-sheets` | v7.2 = L13 (needs PHP 8.3) | `EffortTracking/.../EffortTrackingService.php:14`; `Project/Console/SyncEffortsheet.php` | Bump progressively (large 5.6→7.x jump) |
-| `codegreencreative/laravel-samlidp` | **Active**; v5.4.0 supports L13 | `@samlidp` directive in `resources/views/auth/login.blade.php:13` + `SAMLRequest` handling; `samlidp` disk in `config/filesystems.php` | **Keep & bump** to ^5.4 (NOT removable) |
+| `codegreencreative/laravel-samlidp` | No service provider uses it any more (2026-12-03) | None (removed) | **Removed** in the L13 upgrade |
 | `jordikroon/google-vision` | **Abandoned (2019), PHP `^5.6‖^7.0` only** — blocks PHP 8 | `app/Services/BookServices.php` (OCR) | **Replace/decouple in P0** (→ `google/cloud-vision`) before Phase 1 |
 
 ### 5.6 What the audit cleared (low risk)
@@ -429,7 +430,7 @@ See §2 rule 3. The `coloredcow-os-platform` (Django) service shares this MySQL 
 | sentry/sentry-laravel | 4.13 | latest (verify L13) | per phase |
 | jgrossi/corcel | 5.0 | **v9.0.0 = max L12; no L13 yet** | **blocks P6** — decide P0 (wait/decouple/interim-L12) |
 | revolution/laravel-google-sheets | 5.6 | **^7.2 (L13, needs PHP 8.3)** | bump progressively; large 5.6→7.x jump |
-| codegreencreative/laravel-samlidp | 5.0 | **^5.4 (L13)** | **keep & bump** — active SAML IdP, not removable |
+| codegreencreative/laravel-samlidp | 5.0 | **removed** | no service provider uses it any more (2026-12-03) |
 | jordikroon/google-vision | 1.8 | **remove/replace** (PHP-7-only, abandoned) | → `google/cloud-vision`, **P0** before PHP 8 |
 | google/apiclient | 2.10 | ^2.x | OK |
 | aws/aws-sdk-php | 3.121 | ^3.x | OK |
