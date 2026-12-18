@@ -1,0 +1,27 @@
+name: UAT branch guard
+
+# Blocks merging into develop while the UAT deploy still targets the
+# temporary upgrade branch. See the TEMPORARY-UAT-BRANCH note in
+# staging-deployment.yml. Once that note is removed this check passes,
+# and this file can be deleted.
+on:
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    name: UAT branch guard
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - name: The UAT deploy must target develop before merging into develop
+      run: |
+        f=.github/workflows/staging-deployment.yml
+        if grep -q 'TEMPORARY-UAT-BRANCH' "$f"; then
+          echo "::error file=$f::The UAT deploy still targets upgrade/laravel-13. Before merging into develop: set its branch back to develop, allow develop in the UAT-New environment, and remove the TEMPORARY-UAT-BRANCH note."
+          exit 1
+        fi
+        echo "OK: the UAT deploy no longer targets the temporary branch."
