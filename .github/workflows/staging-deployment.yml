@@ -20,9 +20,23 @@ concurrency:
   group: uat-deploy
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
+  # Nothing is deployed unless the malware scan passes. The build runs
+  # `npm run build` on the UAT server, which executes the repo's JS config
+  # files (vite.config.mjs etc.), so hidden code there would run on the server.
+  malware-scan:
+    uses: ColoredCow/engineering-recipes/.github/workflows/malware-scan.yml@6cacdcd37818aaf183438e2b0343e9e8e2afcbaa
+    with:
+      recipes_ref: 6cacdcd37818aaf183438e2b0343e9e8e2afcbaa
+    secrets:
+      MALWARE_ALERT_WEBHOOK: ${{ secrets.MALWARE_ALERT_WEBHOOK }}
+
   build:
     name: build
+    needs: malware-scan
     runs-on: ubuntu-latest
 
     environment:
