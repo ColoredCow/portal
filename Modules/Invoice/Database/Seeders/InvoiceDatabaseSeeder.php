@@ -29,8 +29,8 @@ use Spatie\Permission\Models\Role;
 class InvoiceDatabaseSeeder extends Seeder
 {
     /** Blended cost rate + USD->INR, mirroring the finance v1 assumptions (ADR-15). */
-    const COST_RATE_USD = 50;
-    const USD_INR = 83.0;
+    public const COST_RATE_USD = 50;
+    public const USD_INR = 83.0;
 
     public function run()
     {
