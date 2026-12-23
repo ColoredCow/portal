@@ -749,7 +749,7 @@ if (document.getElementById("show_and_save_book")) {
 			submitBookForm: function() {
 				let formData = new FormData(document.getElementById("book_form"));
 				if (this.compressedFile) {
-					formData.append("book_image", compressedFile, compressedFile.name);
+					formData.append("book_image", this.compressedFile, this.compressedFile.name);
 				}
 
 				this.book = {};
@@ -1303,8 +1303,9 @@ if (document.getElementById("user_roles_table")) {
 
 			updateRoles: function() {
 				let selectedRoles = [];
+				let userID;
 				if (this.users) {
-					let userID = this.users[this.currentUserIndex].id;
+					userID = this.users[this.currentUserIndex].id;
 				}
 
 				this.roleInputs.forEach(function(checkbox) {
