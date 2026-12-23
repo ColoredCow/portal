@@ -15,6 +15,17 @@ window.Popper = Popper;
 window.$ = window.jQuery = jQuery;
 
 /**
+ * Pages mount their own Vue instance on DOMContentLoaded, and mounting replaces
+ * the HTML inside it. jQuery's ready callbacks must run after that, or the
+ * handlers they attach are lost. This bundle is a deferred module, so jQuery
+ * could otherwise fire them early, while a module's own script still loads.
+ */
+if (document.readyState !== "complete") {
+	jQuery.holdReady(true);
+	document.addEventListener("DOMContentLoaded", () => jQuery.holdReady(false));
+}
+
+/**
  * axios issues requests to the Laravel back-end and automatically attaches the
  * CSRF token from the page's meta tag.
  */

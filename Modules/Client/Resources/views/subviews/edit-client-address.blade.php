@@ -83,7 +83,7 @@
 </div>
 @section('js_scripts')
 <script>
-    new Vue({
+    document.addEventListener('DOMContentLoaded', () => new Vue({
         el:'#client_address_form',
         data() { return {
             clientAddresses:@json($addresses)
@@ -116,6 +116,6 @@
             }
 
         }
-    })
+    }));
 </script>
 @endsection

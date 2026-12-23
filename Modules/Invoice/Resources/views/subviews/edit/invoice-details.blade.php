@@ -216,7 +216,7 @@
         <script>
         let bank_message_patterns = @json($bank_message_patterns);
         let currency_initials = @json($currency_initials);
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#edit_invoice_details_form',
 
             methods: {
@@ -486,6 +486,6 @@
                     return (this.amount * 0.18).toFixed(2);
                 }
             }
-        });
+        }));
     </script>
 @endsection

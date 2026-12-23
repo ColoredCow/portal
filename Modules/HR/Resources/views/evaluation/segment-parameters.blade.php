@@ -36,7 +36,7 @@
 
 @section('js_scripts')
 <script>
-    new Vue({
+    document.addEventListener('DOMContentLoaded', () => new Vue({
     el:'#segments_parameters_container',
 
     data() {
@@ -111,7 +111,7 @@
     mounted() {
         this.addNewParameterOption();
     }
-});
+}));
 
 </script>
 

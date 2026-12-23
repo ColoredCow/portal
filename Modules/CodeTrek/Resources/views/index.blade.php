@@ -255,7 +255,7 @@
 @endsection
 @section('vue_scripts')
     <script>
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#applicant',
             data() {
                 return {
@@ -297,6 +297,6 @@
                         });
                 }
             }
-        });
+        }));
     </script>
 @endsection

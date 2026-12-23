@@ -1,7 +1,7 @@
 <div id="toast_container"></div>
 @section('js_scripts')
     <script>
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: "#toast_container",
             data() {
                 return {
@@ -29,6 +29,6 @@
                     }
                 }
             }
-        });
+        }));
     </script>
 @endsection
