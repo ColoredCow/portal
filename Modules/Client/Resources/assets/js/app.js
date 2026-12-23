@@ -4,7 +4,7 @@ $(document).ready(function () {
 	});
 	//Todo: Need to use database values here
 	$("#billing_frequency").on("change", function() {
-		$dateAvailableForValue = ["Monthly", "Quarterly", "Yearly"];
+		const $dateAvailableForValue = ["Monthly", "Quarterly", "Yearly"];
   		if($dateAvailableForValue.includes($("#billing_frequency option:selected").data("value"))) {
 			$(".dates").removeClass("d-none");
 			return;

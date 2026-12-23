@@ -57,8 +57,8 @@ function showSlots() {
 		displayEventEnd: true,
 		events: events,
 		eventClick: function(info) {
-			startTime=moment(info.event.start).format("YYYY-MM-DDTHH:mm");
-			endTime=moment(info.event.end).format("YYYY-MM-DDTHH:mm");
+			const startTime=moment(info.event.start).format("YYYY-MM-DDTHH:mm");
+			const endTime=moment(info.event.end).format("YYYY-MM-DDTHH:mm");
 			let editUrl="/userappointmentslots/"+info.event.id;
 			let deleteUrl="/userappointmentslots/"+info.event.id;
 			$("#editSlotsModal #editForm").attr("action",editUrl);
@@ -71,8 +71,8 @@ function showSlots() {
 		dateClick:function(info){
 			var date=info.dateStr;
 			let link=$("#createSlotsModal #google-calendar-link").attr("value")+moment(date).format("YYYY/MM/DD");
-			startTime=moment(date).format("YYYY-MM-DDTHH:mm");
-			endTime=moment(startTime).add(30, "m").format("YYYY-MM-DDTHH:mm");
+			const startTime=moment(date).format("YYYY-MM-DDTHH:mm");
+			const endTime=moment(startTime).add(30, "m").format("YYYY-MM-DDTHH:mm");
 			document.getElementById("create_errors").innerHTML = "";
 			$("#createSlotsModal #start_time").val(startTime);
 			$("#createSlotsModal #end_time").val(endTime);
