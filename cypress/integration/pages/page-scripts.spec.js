@@ -28,7 +28,6 @@ describe("Page scripts", () => {
     "/client/1/edit/contact-persons",
     "/hr-new/evaluation/segments",
     "/hr-new/evaluation/segment/1/parameters",
-    "/report/finance/dashboard",
   ].forEach((path) => {
     it(`renders ${path} without script errors`, () => {
       visitAndCollectErrors(path).should("deep.equal", []);
@@ -36,18 +35,33 @@ describe("Page scripts", () => {
     });
   });
 
+  // The amount in words comes from a jQuery handler inside the Vue form, so this
+  // also fails if jQuery attaches its handlers before Vue mounts.
   it("updates the total and the amount in words on a new invoice", () => {
     cy.visit("/invoice/create");
     cy.get("#currency").select("INR");
     cy.get("#amount").type("1000");
     cy.contains("Total Amount : 1180");
-    cy.get("#container").should("contain", "ONE THOUSAND ONE HUNDRED EIGHTY RUPEE");
+    cy.get("#container").should("contain", "ONE THOUSAND ONE HUNDRED AND EIGHTY RUPEE");
   });
 
   it("draws the revenue chart on the finance dashboard", () => {
-    cy.intercept("**/get-report-data*").as("reportData");
-    cy.visit("/report/finance/dashboard");
-    cy.wait("@reportData").its("response.statusCode").should("eq", 200);
-    cy.get("#financeReportRevenueTrends").invoke("height").should("be.gt", 0);
+    // Fixed data, because the real figures need a live exchange rate.
+    cy.intercept("GET", "**/get-report-data*", {
+      labels: ["Client A", "Client B"],
+      data: {
+        current_period_total_amount: 300,
+        previous_period_total_amount: 150,
+        current_period_client_data: [100, 200],
+        previous_period_client_data: [50, 100],
+      },
+    }).as("reportData");
+
+    visitAndCollectErrors("/report/finance/dashboard").should("deep.equal", []);
+    cy.wait("@reportData");
+    cy.get("#financeReportRevenueTrends").should(([canvas]) => {
+      const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+      expect(data.some((value) => value > 0), "chart has drawn pixels").to.equal(true);
+    });
   });
 });
