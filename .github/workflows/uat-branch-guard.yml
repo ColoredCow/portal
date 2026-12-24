@@ -4,9 +4,13 @@ name: UAT branch guard
 # temporary upgrade branch. See the TEMPORARY-UAT-BRANCH note in
 # staging-deployment.yml. Once that note is removed this check passes,
 # and this file can be deleted.
+#
+# Draft pull requests are skipped, because GitHub does not let anyone merge a
+# draft. The check runs as soon as a draft is marked ready for review.
 on:
   pull_request:
     branches: [develop]
+    types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
   contents: read
@@ -14,6 +18,7 @@ permissions:
 jobs:
   guard:
     name: UAT branch guard
+    if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4

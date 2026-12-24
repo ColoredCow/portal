@@ -11,6 +11,7 @@ name: Staging Deployment
 #   2. allow develop in the UAT-New environment (Settings > Environments),
 #   3. delete this TEMPORARY-UAT-BRANCH comment block.
 # The "UAT branch guard" check fails on pull requests into develop until then.
+# It skips drafts, which cannot be merged.
 on:
   push:
     branches: [upgrade/laravel-13]
