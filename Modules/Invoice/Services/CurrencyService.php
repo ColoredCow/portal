@@ -2,81 +2,98 @@
 
 namespace Modules\Invoice\Services;
 
-use GuzzleHttp\Client;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Modules\Invoice\Contracts\CurrencyServiceContract;
+use RuntimeException;
 
 class CurrencyService implements CurrencyServiceContract
 {
-    protected $client;
+    private const LOOKUP_URL = 'https://api.apilayer.com/currency_data/live';
+    private const LOOKUP_TIMEOUT = 5;
 
-    public function __construct()
+    private const RATES_KEY = 'usd_exchange_rates';
+    private const LAST_KNOWN_RATES_KEY = 'last_known_usd_exchange_rates';
+
+    private const KEEP_RATES_FOR = 4 * 60 * 60;
+    private const RETRY_AFTER = 10 * 60;
+
+    /**
+     * Rupees for one US dollar, or null when the portal knows no rate.
+     */
+    public function getCurrentRatesInINR(): ?float
     {
-        $this->setClient();
+        $rates = $this->getAllCurrentRatesInINR();
+
+        return isset($rates['USDINR']) ? round($rates['USDINR'], 2) : null;
     }
 
-    public function setClient()
-    {
-        $headers = $headers = [
-            'apikey' => config('services.currencylayer.access_key'),
-        ];
-        $this->client = new Client([
-            // 'base_uri' => 'http://apilayer.net/api',    //This is old API URL
-            'base_uri' => 'https://api.apilayer.com',  // This is new API created from https://apilayer.com/marketplace/currency_data-api
-            'headers' => $headers,
-        ]);
-    }
-
-    public function getCurrentRatesInINR()
-    {
-        $seconds = 1 * 60 * 60 * 4;
-
-        return Cache::remember('current_usd_rates', $seconds, function () {
-            return $this->fetchExchangeRateInINR();
-        });
-    }
-
-    public function getAllCurrentRatesInINR()
-    {
-        $seconds = 1 * 60 * 60 * 4;
-
-        return Cache::remember('all_current_usd_rates', $seconds, function () {
-            return $this->fetchAllExchangeRateInINR();
-        });
-    }
-
-    private function fetchExchangeRateInINR()
+    /**
+     * Rates for one US dollar, for example ['USDINR' => 84.5, 'USDEUR' => 0.92].
+     *
+     * A failed lookup never throws. The portal then uses the last known rates,
+     * then the default dollar rate, then an empty list.
+     */
+    public function getAllCurrentRatesInINR(): array
     {
         if (! config('services.currencylayer.access_key')) {
-            return round(config('services.currencylayer.default_rate'), 2);
+            return $this->defaultRates();
         }
 
-        $response = $this->client->get('currency_data/live', [
-            'query' => [
-                'access_key' => config('services.currencylayer.access_key'),
-                'currencies' => 'INR',
-            ],
-        ]);
+        $rates = Cache::get(self::RATES_KEY);
+        if (is_array($rates)) {
+            return $rates;
+        }
 
-        $data = json_decode($response->getBody()->getContents(), true);
+        $rates = $this->lookUpRates();
+        if ($rates) {
+            Cache::put(self::RATES_KEY, $rates, self::KEEP_RATES_FOR);
+            Cache::forever(self::LAST_KNOWN_RATES_KEY, $rates);
 
-        return round($data['quotes']['USDINR'], 2);
+            return $rates;
+        }
+
+        $rates = Cache::get(self::LAST_KNOWN_RATES_KEY) ?? $this->defaultRates();
+        Cache::put(self::RATES_KEY, $rates, self::RETRY_AFTER);
+
+        return $rates;
     }
 
-    private function fetchAllExchangeRateInINR()
+    private function defaultRates(): array
     {
-        if (! config('services.currencylayer.access_key')) {
-            return round(config('services.currencylayer.default_rate'), 2);
+        $rate = config('services.currencylayer.default_rate');
+
+        return is_numeric($rate) ? ['USDINR' => round((float) $rate, 2)] : [];
+    }
+
+    private function lookUpRates(): ?array
+    {
+        $key = config('services.currencylayer.access_key');
+
+        try {
+            $response = Http::withHeaders(['apikey' => $key])
+                ->timeout(self::LOOKUP_TIMEOUT)
+                ->get(self::LOOKUP_URL, ['access_key' => $key]);
+        } catch (ConnectionException $exception) {
+            // The original message holds the URL with the key, so it is not passed on.
+            $this->reportFailure('no answer');
+
+            return null;
         }
 
-        $response = $this->client->get('currency_data/live', [
-            'query' => [
-                'access_key' => config('services.currencylayer.access_key'),
-            ],
-        ]);
+        $quotes = $response->json('quotes');
+        if ($response->failed() || ! is_array($quotes) || empty($quotes['USDINR'])) {
+            $this->reportFailure('HTTP ' . $response->status() . ', error code ' . ($response->json('error.code') ?? 'none'));
 
-        $data = json_decode($response->getBody()->getContents(), true);
+            return null;
+        }
 
-        return $data['quotes'];
+        return $quotes;
+    }
+
+    private function reportFailure(string $reason): void
+    {
+        report(new RuntimeException("Exchange rate lookup failed ({$reason}). The portal uses the last known or default rate."));
     }
 }

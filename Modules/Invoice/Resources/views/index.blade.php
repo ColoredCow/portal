@@ -49,12 +49,22 @@
                     {{ $message }}
                 </div>
             @enderror
+            @php
+                $currentRate = $currencyService->getCurrentRatesInINR();
+            @endphp
             <div class="font-muli-bold my-4">
-                Current Exchange rates ($1) : &nbsp; ₹{{ $currencyService->getCurrentRatesInINR() }}
+                @if ($currentRate)
+                    Current Exchange rates ($1) : &nbsp; ₹{{ $currentRate }}
+                @else
+                    <span class="text-danger">Exchange rate not available</span>
+                @endif
             </div>
             @if (request()->invoice_status == 'sent' || $invoiceStatus == 'sent')
                 <div class="font-muli-bold my-4">
                     Receivable amount (for current filters): &nbsp; ₹{{ $totalReceivableAmount }}
+                    @if (! $currentRate)
+                        <span class="text-danger">(foreign invoices are left out)</span>
+                    @endif
                 </div>
             @endif
             <div>

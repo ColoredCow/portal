@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\Invoice\Services\CurrencyService;
 use Modules\Report\Exports\ProfitAndLossReportExport;
 use Modules\Report\Services\Finance\ProfitAndLossReportService;
 use Modules\Report\Services\Finance\ReportDataService;
@@ -45,6 +46,7 @@ class ProfitAndLossReportController extends Controller
             'reportData' => $reportData,
             'currentYear' => $currentYear,
             'allAmounts' => $allAmounts,
+            'isRateMissing' => app(CurrencyService::class)->getCurrentRatesInINR() === null,
         ]);
     }
 

@@ -450,6 +450,9 @@ Before you start following the guidelines, make sure to go through the [prerequi
     6. Copy your API key and paste it in the `.env` file.
        `CURRENCYLAYER_API_KEY=your api key`
 
+       Also set a dollar rate in rupees. The portal uses it when the lookup fails and it has no earlier rate.
+       `DEFAULT_RATE_USDINR=84.50`
+
     7. Run the command `php artisan config:cache`
 
 15. _(Optional)_ Setup Google Service Account for syncing effortsheet on local:
