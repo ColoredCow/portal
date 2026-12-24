@@ -230,6 +230,6 @@ function userFteTrendsReport(reportFteData) {
 }
 
 function getData(params, callback) {
-	url = $("#get_report_data_url").val();
+	const url = $("#get_report_data_url").val();
 	axios.get(url, { params }).then((res) => callback(res.data));
 }

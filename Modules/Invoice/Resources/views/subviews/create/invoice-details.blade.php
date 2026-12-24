@@ -155,7 +155,7 @@
             return true;
         }
 
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#create_invoice_details_form',
 
             data() {
@@ -212,6 +212,6 @@
                     return (this.amount);
                 },
             }
-        });
+        }));
     </script>
 @endsection

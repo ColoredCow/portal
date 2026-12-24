@@ -102,7 +102,7 @@
 
 @section('js_scripts')
     <script>
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
         el: '#create_project_details_form',
             data() {
                 return{
@@ -111,7 +111,7 @@
             },
             methods: {
             },
-        });
+        }));
 
         document.addEventListener('DOMContentLoaded', function () {
         const contractFileInput = document.getElementById('contract_file');

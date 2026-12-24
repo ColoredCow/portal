@@ -83,7 +83,7 @@
     @parent
     <script>
         var currentAggCtc = @json($currentAggCTC);
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#appraisalForm',
             data() {
                 return {
@@ -129,7 +129,7 @@
                     return formattedPercentage;
                 }
             }
-        });
+        }));
 
         function generatePdf() {
             event.preventDefault();
