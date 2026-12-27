@@ -235,7 +235,7 @@ class InvoiceService implements InvoiceServiceContract
         $body = str_replace($templateVariablesForBody['billing-person-name'], optional($invoice->client->billing_contact)->first_name, $body);
         $body = str_replace($templateVariablesForBody['invoice-number'], $invoice->invoice_number, $body);
 
-        if ($invoice->client->country->initials == 'IN') {
+        if (optional($invoice->client->country)->initials == 'IN') {
             if ($invoice->amount_paid) {
                 $body = str_replace($templateVariablesForBody['amount'], $invoice->amount_paid, $body);
             } else {

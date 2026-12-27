@@ -143,7 +143,7 @@
                     <div class="d-flex">
                         <label for="conversion_rate" class="w-145 mr-4"><a target="_blank" :href="url">Today's Google Conversion Rate:</a></label>
                         <input type="number" id="currentConversionRate" class="form-control ml-auto w-200 w-xl-272 bg-white" step="0.01"
-                            v-model='rate' disabled>
+                            v-model='rate' placeholder="Not available" disabled>
                     </div>
                 </div>
 
@@ -376,14 +376,19 @@
                     switch (bank) {
                         case bank_message_patterns.axis.key:
                                 this.conversionRate = (conversionRate / this.amountPaid).toFixed(2);
-                                this.conversionRateDiff = Math.abs(this.rate - this.conversionRate).toFixed(2)
+                                this.conversionRateDiff = this.getConversionRateDiff()
                             break;
         
                         default:
                                 this.conversionRate = conversionRate;
-                                this.conversionRateDiff = Math.abs(this.rate - this.conversionRate).toFixed(2)
+                                this.conversionRateDiff = this.getConversionRateDiff()
                             break;
                     }
+                },
+
+                getConversionRateDiff() {
+                    // With no rate for today there is nothing to compare with, so the user fills in this field.
+                    return this.rate === null ? '' : Math.abs(this.rate - this.conversionRate).toFixed(2)
                 },
 
                 updatePaymentAmountDetails(filtered_number_list, bank) {
@@ -477,7 +482,8 @@
 
 
             mounted() {
-                this.rate = (this.calculateExchangeRate()['value'] || 0).toFixed(2);
+                const rate = this.calculateExchangeRate()['value'];
+                this.rate = Number.isFinite(rate) ? rate.toFixed(2) : null;
                 this.url = this.calculateExchangeRate()['url'];
             },
 
