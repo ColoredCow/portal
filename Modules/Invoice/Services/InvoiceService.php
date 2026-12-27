@@ -6,6 +6,7 @@ use App\Models\Country;
 use App\Models\Setting;
 use App\Services\PdfService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
@@ -163,12 +164,15 @@ class InvoiceService implements InvoiceServiceContract
         if ($data['billing_level'] == config('project.meta_keys.billing_level.value.client.key')) {
             $data['project_id'] = null;
         }
-        $invoice = Invoice::create($data);
-        $this->saveInvoiceFile($invoice, $data['invoice_file']);
-        $this->setInvoiceNumber($invoice, $data['sent_on']);
-        $this->updateScheduledInvoice($invoice);
 
-        return $invoice;
+        return DB::transaction(function () use ($data) {
+            $invoice = Invoice::create($data);
+            $this->saveInvoiceFile($invoice, $data['invoice_file']);
+            $this->setInvoiceNumber($invoice, $data['sent_on']);
+            $this->updateScheduledInvoice($invoice);
+
+            return $invoice;
+        });
     }
 
     public function update($data, $invoice)
