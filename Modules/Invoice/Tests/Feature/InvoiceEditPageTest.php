@@ -31,11 +31,7 @@ class InvoiceEditPageTest extends TestCase
             'services.currencylayer.default_rate' => null,
         ]);
 
-        $user = User::factory()->create();
-        foreach (['finance_invoices.update', 'finance_invoices.delete'] as $permission) {
-            $user->givePermissionTo(Permission::create(['name' => $permission, 'guard_name' => 'web']));
-        }
-        $this->be($user);
+        $this->signInWith(['finance_invoices.update', 'finance_invoices.delete']);
     }
 
     #[Test]
@@ -69,6 +65,49 @@ class InvoiceEditPageTest extends TestCase
         $this->get(route('invoice.edit', $invoice))
             ->assertSuccessful()
             ->assertSee('Invoice Information');
+    }
+
+    #[Test]
+    public function it_shows_the_delete_button_to_a_user_who_may_delete()
+    {
+        $invoice = $this->createInvoice(['file_path' => 'invoice/2026/12/december.pdf']);
+
+        $this->get(route('invoice.edit', $invoice))
+            ->assertSuccessful()
+            ->assertSee('@click="deleteInvoice()"', false);
+    }
+
+    #[Test]
+    public function it_opens_without_the_delete_button_for_a_user_who_may_not_delete()
+    {
+        $this->signInWith(['finance_invoices.update']);
+        $invoice = $this->createInvoice(['file_path' => 'invoice/2026/12/december.pdf']);
+
+        $this->get(route('invoice.edit', $invoice))
+            ->assertSuccessful()
+            ->assertSee('Invoice Information')
+            ->assertSee('<button type="submit" class="btn btn-primary mr-4">Save</button>', false)
+            ->assertDontSee('@click="deleteInvoice()"', false);
+    }
+
+    #[Test]
+    public function it_refuses_to_delete_for_a_user_who_may_not_delete()
+    {
+        $this->signInWith(['finance_invoices.update']);
+        $invoice = $this->createInvoice(['file_path' => 'invoice/2026/12/december.pdf']);
+
+        $this->delete(route('invoice.delete', $invoice))->assertForbidden();
+
+        $this->assertNotSoftDeleted($invoice);
+    }
+
+    private function signInWith(array $permissions): void
+    {
+        $user = User::factory()->create();
+        foreach ($permissions as $permission) {
+            $user->givePermissionTo(Permission::findOrCreate($permission, 'web'));
+        }
+        $this->be($user);
     }
 
     private function createInvoice(array $attributes): Invoice
