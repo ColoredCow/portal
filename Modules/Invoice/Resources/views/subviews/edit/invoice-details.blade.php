@@ -202,8 +202,6 @@
         <button type="submit" class="btn btn-primary mr-4">Save</button>
         @if (auth()->user()->can('finance_invoices.delete'))
             <span class="btn btn-danger" @click="deleteInvoice()">Delete</span>
-        @else
-            @include('errors.403')
         @endif
     </div>
 </div>
