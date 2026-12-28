@@ -50,6 +50,8 @@ class RolesController extends ModuleBaseController
 
     public function deleteRole(Role $role)
     {
+        $this->authorize('user_role_management.delete');
+
         $role->delete();
     }
 }

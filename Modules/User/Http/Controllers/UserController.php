@@ -29,6 +29,7 @@ class UserController extends ModuleBaseController
 
     public function updateUserRoles(UpdateUserRolesRequest $request)
     {
+        $this->authorize('updateRoles', User::class);
         $validatedData = $request->validated();
 
         return $this->service->updateUserRoles($validatedData);
