@@ -55,7 +55,7 @@ class JoinerFormAccessTest extends TestCase
     {
         $joiner = $this->createJoiner('asha@example.com');
 
-        $this->get("/showApplicantFormDetails/{$joiner->id}")->assertNotFound()->assertDontSee('111122223333');
+        $this->get("/showApplicantFormDetails/{$joiner->id}")->assertRedirect('/login')->assertDontSee('111122223333');
         $this->get('/viewForm/99999999/' . encrypt($joiner->email))->assertForbidden();
     }
 

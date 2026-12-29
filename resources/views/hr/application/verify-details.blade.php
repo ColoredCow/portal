@@ -63,16 +63,16 @@
                     <p>IFSC Code :  {{decrypt($applicantMeta['IFSC Code']['value'])}}</p>
                 </div>
                 <div class="col-md-4 form-group">
-                    <p>Head Shot Image :<a target="_blank" href="{{ asset('storage/Employee-Documents-Details/'.$applicantMeta['Head shot image']['value']) }}">Preview</a></a>
+                    <p>Head Shot Image :<a target="_blank" href="{{ route('hr.applicant.onboarding-document', ['id' => $applicant[0]['id'], 'document' => 'head_shot_image', 'email' => $hrApplicantEmail]) }}">Preview</a></a>
                 </div>
                 <div class="col-md-4 form-group">
-                    <p>Scanned copy of Aadhaar Card :<a target="_blank" href="{{ asset('storage/Employee-Documents-Details/'.$applicantMeta['Scanned copy of Aadhaar Card']['value']) }}">Preview</a></p>
+                    <p>Scanned copy of Aadhaar Card :<a target="_blank" href="{{ route('hr.applicant.onboarding-document', ['id' => $applicant[0]['id'], 'document' => 'aadhar_card_scanned', 'email' => $hrApplicantEmail]) }}">Preview</a></p>
                 </div>
                 <div class="col-md-4 form-group">
-                    <p>scanned copy of Pan Card :  <a target="_blank" href="{{ asset('storage/Employee-Documents-Details/'.$applicantMeta['scanned copy of Pan Card']['value']) }}">Preview</a></p>
+                    <p>scanned copy of Pan Card :  <a target="_blank" href="{{ route('hr.applicant.onboarding-document', ['id' => $applicant[0]['id'], 'document' => 'scanned_copy_pan_card', 'email' => $hrApplicantEmail]) }}">Preview</a></p>
                 </div>
                 <div class="col-md-4 form-group">
-                    <p>Passbook First page IMG :  <a target="_blank" href="{{ asset('storage/Employee-Documents-Details/'.$applicantMeta['Passbook First page IMG']['value']) }}">Preview</a></p>
+                    <p>Passbook First page IMG :  <a target="_blank" href="{{ route('hr.applicant.onboarding-document', ['id' => $applicant[0]['id'], 'document' => 'passbook_first_page_img', 'email' => $hrApplicantEmail]) }}">Preview</a></p>
                 </div>
             </div>
         </div>
