@@ -39,8 +39,11 @@ class JoinerDocumentsTest extends TestCase
         $joiner = Applicant::factory()->create(['email' => 'asha@example.com']);
         $scan = UploadedFile::fake()->create('scan.pdf', 5, 'application/pdf');
 
+        $fields = array_merge(config('hr.applicant_form-details'), config('hr.encrypted-applicant-details'));
+        $form = array_fill_keys(array_keys($fields), 'text') + ['hr_applicant_id' => $joiner->id];
+
         app(ApplicantService::class)->storeApplicantOnboardingDetails(
-            ApplicantMetaRequest::create('/', 'POST', ['hr_applicant_id' => $joiner->id], [], ['aadhar_card_scanned' => $scan])
+            ApplicantMetaRequest::create('/', 'POST', $form, [], ['aadhar_card_scanned' => $scan])
         );
 
         $this->assertFileExists($this->privatePath("aadhar_card_scanned{$joiner->id}.pdf"));
