@@ -18,7 +18,7 @@ class JoinerFormAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         $this->storage = sys_get_temp_dir() . '/joiner-form-' . uniqid();
         $this->app->useStoragePath($this->storage);
     }

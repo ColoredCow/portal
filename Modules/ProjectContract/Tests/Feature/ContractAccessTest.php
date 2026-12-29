@@ -25,7 +25,7 @@ class ContractAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         Mail::fake();
     }
 
