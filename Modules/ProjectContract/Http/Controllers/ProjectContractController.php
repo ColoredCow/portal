@@ -107,11 +107,12 @@ class ProjectContractController extends Controller
 
         return 'Thank you for finalize';
     }
-    public function clientUpdate(Request $request)
+    public function clientUpdate(Request $request, $id)
     {
-        $data = $request->all();
+        // Only the contract in the signed link may change, whatever id the form sends.
+        $data = array_merge($request->all(), ['id' => $id]);
         $this->service->editContract($data);
-        $this->mailservice->sendClientUpdate($this->service->getUserEmail($request['id']));
+        $this->mailservice->sendClientUpdate($this->service->getUserEmail($id));
 
         return 'Thank you for your update';
     }
