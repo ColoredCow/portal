@@ -4,6 +4,7 @@ namespace Modules\HR\Http\Controllers\Recruitment;
 
 use App\Imports\ApplicationImport;
 use App\Models\Setting;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -127,6 +128,7 @@ class ApplicantController extends Controller
 
     public function viewForm($id, $email)
     {
+        $this->findApplicantFromLink($id, $email);
         $hrApplicantEmail = $email;
         $hrApplicantId = $id;
         $applicant = ApplicantMeta::where('hr_applicant_id', $id)->get()->keyBy('key');
@@ -138,6 +140,7 @@ class ApplicantController extends Controller
     {
         $hrApplicantId = $request->get('hr_applicant_id');
         $hrApplicantEmail = $request->get('hr_applicant_email');
+        $this->findApplicantFromLink($hrApplicantId, $hrApplicantEmail);
         $this->applicantService->storeApplicantOnboardingDetails($request);
 
         return redirect()->route('hr.applicant.applicant-onboarding-form', [$hrApplicantId, $hrApplicantEmail]);
@@ -145,17 +148,36 @@ class ApplicantController extends Controller
 
     public function formSubmit($id, $email)
     {
+        $this->findApplicantFromLink($id, $email);
         $hrApplicantId = $id;
         $hrApplicantEmail = $email;
 
         return view('hr.application.details-submitted')->with(['hrApplicantId'=>$hrApplicantId, 'hrApplicantEmail'=> $hrApplicantEmail]);
     }
 
-    public function showOnboardingFormDetails($id)
+    public function showOnboardingFormDetails($id, $email)
     {
+        $applicant = $this->findApplicantFromLink($id, $email);
         $applicantMeta = ApplicantMeta::where('hr_applicant_id', $id)->get()->keyBy('key');
-        $applicant = Applicant::where('id', $id)->get();
 
-        return view('hr.application.verify-details', ['applicantMeta'=> $applicantMeta, 'applicant'=> $applicant]);
+        return view('hr.application.verify-details', ['applicantMeta'=> $applicantMeta, 'applicant'=> [$applicant]]);
+    }
+
+    /**
+     * New joiners have no account. The link we email them carries their encrypted email,
+     * so only a link made for this applicant may open their pages.
+     */
+    private function findApplicantFromLink($id, $encryptedEmail): Applicant
+    {
+        try {
+            $email = decrypt((string) $encryptedEmail);
+        } catch (DecryptException $e) {
+            abort(403);
+        }
+
+        $applicant = Applicant::find($id);
+        abort_unless($applicant && $applicant->email === $email, 403);
+
+        return $applicant;
     }
 }
