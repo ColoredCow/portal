@@ -4,6 +4,7 @@ namespace Modules\HR\Http\Controllers\Recruitment;
 
 use App\Imports\ApplicationImport;
 use App\Models\Setting;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
@@ -138,12 +139,43 @@ class ApplicantController extends Controller
         return view('hr.application.details-submitted')->with(['hrApplicantId'=>$hrApplicantId, 'hrApplicantEmail'=> $hrApplicantEmail]);
     }
 
-    public function showOnboardingFormDetails($id, $email)
+    public function showOnboardingFormDetails($id, $email = null)
     {
-        $applicant = $this->findApplicantFromLink($id, $email);
-        $applicantMeta = ApplicantMeta::where('hr_applicant_id', $id)->get()->keyBy('key');
+        $applicant = $this->findApplicantForDetails($id, $email);
+        $applicantMeta = ApplicantMeta::where('hr_applicant_id', $applicant->id)->get()->keyBy('key');
+        abort_if($applicantMeta->isEmpty(), 404);
 
-        return view('hr.application.verify-details', ['applicantMeta'=> $applicantMeta, 'applicant'=> [$applicant]]);
+        return view('hr.application.verify-details', ['applicantMeta'=> $applicantMeta, 'applicant'=> [$applicant], 'hrApplicantEmail' => $email]);
+    }
+
+    public function showOnboardingDocument($id, $document, $email = null)
+    {
+        $applicant = $this->findApplicantForDetails($id, $email);
+        $path = $this->applicantService->getOnboardingDocumentPath($applicant->id, $document);
+        abort_unless($path, 404);
+
+        $response = response()->file($path);
+        $response->headers->set('Cache-Control', 'no-store, private');
+
+        return $response;
+    }
+
+    /**
+     * Joiners open their details from their link. HR signs in and needs no link.
+     */
+    private function findApplicantForDetails($id, $encryptedEmail): Applicant
+    {
+        if ($encryptedEmail !== null) {
+            return $this->findApplicantFromLink($id, $encryptedEmail);
+        }
+
+        $user = auth()->user();
+        if (! $user) {
+            throw new AuthenticationException();
+        }
+        abort_unless($user->hasAnyRole(['super-admin', 'admin', 'hr-manager']), 403);
+
+        return Applicant::findOrFail($id);
     }
 
     /**
