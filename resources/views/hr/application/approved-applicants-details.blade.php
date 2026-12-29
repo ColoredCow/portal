@@ -270,7 +270,7 @@
                         </span>
                     </div>
                     <input type="hidden" name="hr_applicant_id" value={{$hrApplicantId}}>
-                    <input type="hidden" name="hr_applicant_email" value={{$hrApplicantEmail}}>
+                    <input type="hidden" name="hr_applicant_email" value="{{$hrApplicantEmail}}">
                 </div>
             </div>
         </div>
