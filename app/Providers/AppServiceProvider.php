@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Auth\Middleware\Authenticate;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -26,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
         // unauthenticated web requests (it now returns 401). Restore it; JSON
         // requests still get 401 because the handler checks that first.
         Authenticate::redirectUsing(fn (Request $request) => route('login'));
+        AuthenticationException::redirectUsing(fn (Request $request) => route('login'));
         Module::macro('checkStatus', function ($moduleName) {
             return Module::has($moduleName) && Module::isEnabled($moduleName);
         });

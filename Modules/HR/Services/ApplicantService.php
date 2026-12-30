@@ -7,6 +7,9 @@ use Modules\HR\Http\Requests\ApplicantMetaRequest;
 
 class ApplicantService
 {
+    /** Inside storage, but outside the public folder, so the web server never serves these files itself. */
+    private const DOCUMENTS_FOLDER = 'app/Employee-Documents-Details';
+
     public function storeApplicantOnboardingDetails(ApplicantMetaRequest $request)
     {
         $keyConfigs = config('hr.applicant_form-details');
@@ -39,7 +42,7 @@ class ApplicantService
             if ($request->file($key)) {
                 $file = $request->file($key);
                 $fileName = $key . $request->get('hr_applicant_id') . '.' . $file->extension();
-                $file->move(storage_path('app/public/Employee-Documents-Details'), $fileName);
+                $file->move(storage_path(self::DOCUMENTS_FOLDER), $fileName);
                 ApplicantMeta::updateOrInsert(
                     [
                     'key' => $label,
@@ -53,5 +56,16 @@ class ApplicantService
                 );
             }
         }
+    }
+    /**
+     * @return string|null The full path, or null when the joiner has no such document.
+     */
+    public function getOnboardingDocumentPath($applicantId, string $document)
+    {
+        $label = config('hr.applicant_upload_details')[$document] ?? '';
+        $fileName = ApplicantMeta::where('hr_applicant_id', $applicantId)->where('key', $label)->value('value');
+        $path = storage_path(self::DOCUMENTS_FOLDER . '/' . basename((string) $fileName));
+
+        return is_file($path) ? $path : null;
     }
 }
