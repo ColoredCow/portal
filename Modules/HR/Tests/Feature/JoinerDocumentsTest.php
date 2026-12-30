@@ -9,6 +9,7 @@ use Modules\HR\Entities\Applicant;
 use Modules\HR\Entities\ApplicantMeta;
 use Modules\HR\Http\Requests\ApplicantMetaRequest;
 use Modules\HR\Services\ApplicantService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -23,7 +24,7 @@ class JoinerDocumentsTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         $this->storage = sys_get_temp_dir() . '/joiner-documents-' . uniqid();
         $this->app->useStoragePath($this->storage);
     }
@@ -93,9 +94,7 @@ class JoinerDocumentsTest extends TestCase
         $this->get("/showApplicantFormDetails/{$joiner->id}")->assertForbidden();
     }
 
-    /**
-     * @dataProvider hrRoles
-     */
+    #[DataProvider('hrRoles')]
     public function test_hr_opens_joiner_details_without_the_email_link(string $role)
     {
         $joiner = $this->createJoiner('asha@example.com');
