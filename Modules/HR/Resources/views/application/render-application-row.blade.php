@@ -108,7 +108,7 @@
                 </a>
             @endif
             @if ($application->resume)
-                <a href="{{ $application->resume }}" target="_blank" data-toggle="tooltip" data-placement="top"
+                <a href="{{ $application->resume_link }}" target="_blank" data-toggle="tooltip" data-placement="top"
                     title="Resume" class="mr-1 text-decoration-none">
                     <span><i class="fa fa-file-text" aria-hidden="true"></i></span>
                 </a>
