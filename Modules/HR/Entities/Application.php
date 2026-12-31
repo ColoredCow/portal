@@ -7,6 +7,7 @@ use App\Traits\HasTags;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\HR\Database\Factories\HrApplicationsFactory;
 use Modules\HR\Entities\Evaluation\ApplicationEvaluation;
 use Modules\HR\Events\Recruitment\ApplicationCreated;
@@ -16,6 +17,9 @@ class Application extends Model
 {
     use HasTags;
     use HasFactory;
+
+    /** Inside private storage, so the web server never serves these files itself. */
+    private const RESUME_FOLDER = 'resume';
 
     protected $guarded = ['id'];
 
@@ -610,11 +614,33 @@ class Application extends Model
     /** We need to change this approach, adding this because of current implementation of the application resume workflow */
     public static function saveResumeFile($file)
     {
-        $folder = '/resume/' . date('Y') . '/' . date('m');
-        $fileName = $file->getClientOriginalName();
-        $file = Storage::disk('public')->putFileAs($folder, $file, $fileName, 'public');
+        // Each file gets its own name, so two applicants who both send "resume.pdf" keep their own.
+        return Storage::disk('local')->putFile(self::RESUME_FOLDER . '/' . date('Y') . '/' . date('m'), $file);
+    }
 
-        return '/storage/' . $file;
+    public function getResumeLinkAttribute()
+    {
+        return self::resumeLink($this->id, $this->resume);
+    }
+
+    /**
+     * The portal serves the resumes it stores. Any other resume is a link to another website.
+     */
+    public static function resumeLink($id, $resume)
+    {
+        return self::resumePath($resume) ? route('applications.resume', $id) : $resume;
+    }
+
+    /**
+     * @return string|null The path in private storage, or null when the portal does not store the resume.
+     */
+    public static function resumePath($resume)
+    {
+        // Older applications hold the address the file had before: /storage/resume/2022/05/name.pdf
+        $path = Str::startsWith((string) $resume, '/storage/') ? Str::after($resume, '/storage/') : (string) $resume;
+        $folders = explode('/', $path);
+
+        return $folders[0] === self::RESUME_FOLDER && ! in_array('..', $folders) ? $path : null;
     }
 
     public function getScheduleInterviewLink()

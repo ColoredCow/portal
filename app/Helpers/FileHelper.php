@@ -4,6 +4,7 @@ namespace App\Helpers;
 
 use App\Models\Setting;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Modules\HR\Entities\Applicant;
 use Modules\HR\Entities\Application;
 use niklasravnsborg\LaravelPdf\Facades\Pdf;
@@ -58,14 +59,44 @@ class FileHelper
         if ($offerLetterPreview) {
             return $pdf->stream($fileName);
         }
-        $directory = 'app/public/' . config('constants.hr.offer-letters-dir');
-        $fullPath = storage_path($directory . '/' . $fileName);
-        $pdf->save($fullPath);
-        $filePath = config('constants.hr.offer-letters-dir') . '/' . $fileName;
         $application->update([
-            'offer_letter' => $filePath,
+            'offer_letter' => self::storeOfferLetter($pdf, $fileName),
         ]);
 
         return $application->offer_letter;
+    }
+
+    /**
+     * Save an offer letter in private storage and return its path there.
+     */
+    public static function storeOfferLetter($pdf, string $fileName): string
+    {
+        $filePath = config('constants.hr.offer-letters-dir') . '/' . $fileName;
+        Storage::disk('local')->put($filePath, $pdf->output());
+
+        return $filePath;
+    }
+
+    /**
+     * Send a file from private storage. Browsers show PDFs and images. They download any other type,
+     * so a file from outside never opens as a page of the portal.
+     */
+    public static function privateFileResponse(?string $path, string $name)
+    {
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $type = [
+            'pdf' => 'application/pdf',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+        ][$extension] ?? null;
+
+        return Storage::disk('local')->response($path, Str::slug($name) . '.' . $extension, [
+            'Content-Type' => $type ?? 'application/octet-stream',
+            'Cache-Control' => 'no-store, private',
+            'X-Content-Type-Options' => 'nosniff',
+        ], $type ? 'inline' : 'attachment');
     }
 }

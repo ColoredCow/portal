@@ -558,7 +558,7 @@
                                                                             @include('hr.application.inline-resume',
                                                                                 [
                                                                                     'resume' =>
-                                                                                        $application->resume,
+                                                                                        $application->resume_link,
                                                                                 ])
                                                                         @else
                                                                             –
@@ -1070,7 +1070,7 @@
                                                                             @include('hr.application.inline-resume',
                                                                                 [
                                                                                     'resume' =>
-                                                                                        $application->resume,
+                                                                                        $application->resume_link,
                                                                                 ])
                                                                         @else
                                                                             –
