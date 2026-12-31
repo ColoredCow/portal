@@ -273,6 +273,8 @@ abstract class ApplicationController extends Controller
 
     public function saveOfferLetter(Application $application)
     {
+        $this->allowOnlyHiringManagers();
+
         $offer_letter_body = Setting::getOfferLetterTemplate()['body'];
         $job = $application->job;
         $applicant = $application->applicant;
@@ -281,8 +283,10 @@ abstract class ApplicationController extends Controller
         FileHelper::storeOfferLetter($pdf, $fileName);
     }
 
-    public static function getOfferLetter(Application $application)
+    public function getOfferLetter(Application $application)
     {
+        $this->allowOnlyHiringManagers();
+
         return FileHelper::generateOfferLetter($application, true);
     }
 
@@ -344,7 +348,7 @@ abstract class ApplicationController extends Controller
 
     public function viewOfferLetter(Application $application)
     {
-        abort_unless(auth()->user()->hasAnyRole(['super-admin', 'admin', 'hr-manager']), 403);
+        $this->allowOnlyHiringManagers();
 
         return FileHelper::privateFileResponse($application->offer_letter, 'Offer letter ' . $application->applicant->name);
     }
@@ -379,5 +383,10 @@ abstract class ApplicationController extends Controller
         $status = 'Successful Assigned to ' . $scheduledUser;
 
         return redirect(route('applications.job.index'))->with('status', $status);
+    }
+
+    private function allowOnlyHiringManagers(): void
+    {
+        abort_unless(auth()->user()->hasAnyRole(['super-admin', 'admin', 'hr-manager']), 403);
     }
 }

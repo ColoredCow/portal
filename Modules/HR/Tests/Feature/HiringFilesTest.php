@@ -172,7 +172,8 @@ class HiringFilesTest extends TestCase
     {
         Setting::updateOrCreate(['module' => 'hr', 'setting_key' => 'offer_letter_template'], ['setting_value' => 'Welcome']);
         $application = $this->createJobApplication([]);
-        $this->signIn();
+        Role::firstOrCreate(['name' => 'hr-manager']);
+        $this->signIn('hr-manager');
 
         $this->get("/hr/recruitment/{$application->id}/save-offer-letter")->assertOk();
 
@@ -188,6 +189,21 @@ class HiringFilesTest extends TestCase
         $this->signIn('employee');
 
         $this->get("/hr/recruitment/job/{$application->id}/offer-letter")->assertForbidden();
+        $this->get("/hr/recruitment/{$application->id}/get-offer-letter")->assertForbidden();
+        $this->get("/hr/recruitment/{$application->id}/save-offer-letter")->assertForbidden();
+        $this->assertCount(1, File::files($this->storage . '/app/offer-letters'));
+    }
+
+    public function test_hr_can_preview_an_offer_letter()
+    {
+        Setting::updateOrCreate(['module' => 'hr', 'setting_key' => 'offer_letter_template'], ['setting_value' => 'Welcome']);
+        $application = $this->createJobApplication([]);
+        Role::firstOrCreate(['name' => 'hr-manager']);
+        $this->signIn('hr-manager');
+
+        $response = $this->get("/hr/recruitment/{$application->id}/get-offer-letter")->assertOk();
+
+        $this->assertStringStartsWith('%PDF', $response->getContent());
     }
 
     public function test_migration_moves_the_files_already_saved()
