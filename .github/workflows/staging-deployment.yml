@@ -11,7 +11,7 @@ jobs:
     # uses GitHub environment
     environment:
       name: Staging
-      url: "https://uat.employee.coloredcow.com"
+      url: "https://uat.portal.coloredcow.com"
 
     steps:
     - uses: actions/checkout@v2
