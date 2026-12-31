@@ -88,7 +88,7 @@
                         <label class="text-secondary fz-14 leading-none mb-0.16">Resume</label>
                         <div>
                         @if ($application->resume)
-                            @include('hr.application.inline-resume', ['resume' => $application->resume])
+                            @include('hr.application.inline-resume', ['resume' => $application->resume_link])
                         @else
                             –
                         @endif
