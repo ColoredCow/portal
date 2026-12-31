@@ -47,6 +47,7 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('recruitment')->namespace('Recruitment')->group(function () {
             Route::get('application/{application}/handover', 'JobApplicationController@applicationHandoverRequest')->name('application.handover');
+            Route::get('application/{application}/resume', 'JobApplicationController@viewResume')->name('applications.resume');
             Route::get('application/{application}/assign-to', 'JobApplicationController@acceptHandoverRequest')->name('application.handover.confirmation');
             Route::post('{applicant}/update-university', 'ApplicantController@updateUniversity')->name('hr.applicant.update-university');
             Route::get('reports', 'ReportsController@index')->name('recruitment.reports');

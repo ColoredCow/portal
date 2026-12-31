@@ -208,7 +208,10 @@ class JobController extends Controller
             ->join('hr_applicants', 'hr_applicants.id', '=', 'hr_applications.hr_applicant_id')
             ->where('hr_applications.hr_job_id', '=', $request->id)
             ->where('hr_application_meta.key', '=', 'reasons_for_desired_resume')
-            ->get();
+            ->get()
+            ->each(function ($application) {
+                $application->resume = Application::resumeLink($application->id, $application->resume);
+            });
         $jobData = DB::table('hr_jobs')
             ->select(['hr_jobs.title'])
             ->where('hr_jobs.id', '=', $request->id)

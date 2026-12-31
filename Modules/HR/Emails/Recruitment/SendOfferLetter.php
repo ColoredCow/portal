@@ -42,6 +42,6 @@ class SendOfferLetter extends Mailable
             ->with([
                 'body' => $this->body,
             ])
-            ->attach(storage_path('app/public/' . $this->application->offer_letter));
+            ->attachFromStorageDisk('local', $this->application->offer_letter);
     }
 }
