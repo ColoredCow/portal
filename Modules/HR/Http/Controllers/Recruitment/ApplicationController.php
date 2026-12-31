@@ -9,8 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Response;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\HR\Emails\Recruitment\Application\ApplicationHandover;
 use Modules\HR\Emails\Recruitment\Application\JobChanged;
@@ -280,12 +278,7 @@ abstract class ApplicationController extends Controller
         $applicant = $application->applicant;
         $pdf = Pdf::loadView('hr.application.draft-joining-letter', compact('applicant', 'job', 'offer_letter_body'));
         $fileName = FileHelper::getOfferLetterFileName($applicant, $pdf);
-        $directory = 'app/public/' . config('constants.hr.offer-letters-dir');
-        if (! is_dir(storage_path($directory)) && ! file_exists(storage_path($directory))) {
-            mkdir(storage_path($directory), 0, true);
-        }
-        $fullPath = storage_path($directory . '/' . $fileName);
-        $pdf->save($fullPath);
+        FileHelper::storeOfferLetter($pdf, $fileName);
     }
 
     public static function getOfferLetter(Application $application)
@@ -355,13 +348,17 @@ abstract class ApplicationController extends Controller
 
     public function viewOfferLetter(Application $application)
     {
-        if (! Storage::exists($application->offer_letter)) {
-            return false;
-        }
+        abort_unless(auth()->user()->hasAnyRole(['super-admin', 'admin', 'hr-manager']), 403);
 
-        return Response::make(Storage::get($application->offer_letter), 200, [
-            'content-type' => 'application/pdf',
-        ]);
+        return FileHelper::privateFileResponse($application->offer_letter, 'Offer letter ' . $application->applicant->name);
+    }
+
+    public function viewResume(Application $application)
+    {
+        return FileHelper::privateFileResponse(
+            Application::resumePath($application->resume),
+            'Resume ' . $application->applicant->name
+        );
     }
 
     public function applicationHandoverRequest(Application $application)
