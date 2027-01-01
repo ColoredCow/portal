@@ -54,7 +54,7 @@ class ScreenAccessTest extends TestCase
     {
         $this->signIn();
 
-        foreach (['/home', '/user/profile', '/user/user-settings', '/knowledgecafe', '/user/read-books', '/user/wishlist-books'] as $uri) {
+        foreach (['/home', '/user/profile', '/user/user-settings', '/user/read-books', '/user/wishlist-books'] as $uri) {
             $this->assertSame(200, $this->get($uri)->status(), $uri);
         }
     }

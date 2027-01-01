@@ -546,11 +546,6 @@ $("#form_invoice").on("change", "#client_id", function() {
 	updateClientProjects(form, client_id);
 });
 
-$("#copy_weeklydose_service_url").tooltip({
-	trigger: "click",
-	placement: "bottom",
-});
-
 function updateClientProjects(form, client_id) {
 	$.ajax({
 		url: "/clients/" + client_id + "/get-projects",
