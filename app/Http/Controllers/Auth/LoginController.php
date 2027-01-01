@@ -7,6 +7,7 @@ use Google_Service_Calendar;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 use Modules\User\Entities\User;
 
@@ -67,7 +68,14 @@ class LoginController extends Controller
      */
     public function handleProviderCallback($provider)
     {
+        abort_unless($provider === 'google', 404);
+
         $user = Socialite::driver($provider)->user();
+
+        if (! $this->isCompanyAccount($user)) {
+            return redirect('login')->withErrors(['email' => 'Please sign in with your company Google account.']);
+        }
+
         $authUser = $this->findOrCreateUser($user, $provider);
 
         if ($authUser->trashed()) {
@@ -123,5 +131,26 @@ class LoginController extends Controller
         $user->roles()->attach($role);
 
         return $user;
+    }
+
+    /**
+     * The domain sent to Google only filters its list of accounts. A person can still pick any account there,
+     * so check the account that comes back.
+     */
+    private function isCompanyAccount($user): bool
+    {
+        $companyDomain = strtolower(trim((string) config('constants.gsuite.client-hd')));
+
+        if ($companyDomain === '') {
+            return app()->environment('local');
+        }
+
+        $account = $user->user;
+        $emailDomain = strtolower(Str::afterLast((string) $user->email, '@'));
+        $accountDomain = strtolower($account['hd'] ?? $companyDomain);
+
+        return $emailDomain === $companyDomain
+            && $accountDomain === $companyDomain
+            && filter_var($account['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN);
     }
 }

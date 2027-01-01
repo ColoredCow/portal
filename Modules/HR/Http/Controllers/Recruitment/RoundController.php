@@ -9,6 +9,11 @@ use Modules\HR\Http\Requests\Recruitment\RoundRequest;
 
 class RoundController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:hr_recruitment_applications.update|hr_settings.update|nda_settings.update');
+    }
+
     /**
      * Update the specified resource in storage.
      *

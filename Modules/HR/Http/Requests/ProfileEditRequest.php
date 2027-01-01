@@ -7,6 +7,16 @@ use Illuminate\Foundation\Http\FormRequest;
 class ProfileEditRequest extends FormRequest
 {
     /**
+     * People edit their own profile. HR edits the others.
+     *
+     * @return bool
+     */
+    public function authorize()
+    {
+        return $this->user()->id == $this->route('userId') || $this->user()->can('hr_employees.update');
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array
@@ -27,14 +37,5 @@ class ProfileEditRequest extends FormRequest
             'name.regex' => 'Name should contain only alphabets !',
             'nickName.regex' => 'Nick name should contain only alphabets !',
         ];
-    }
-    /**
-     * Determine if the user is authorized to make this request.
-     *
-     * @return bool
-     */
-    public function authorize()
-    {
-        return true;
     }
 }

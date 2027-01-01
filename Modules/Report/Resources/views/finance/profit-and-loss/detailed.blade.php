@@ -58,6 +58,12 @@
             </form>
         </div>
 
+        @if ($isRateMissing)
+            <div class="alert alert-warning">
+                Exchange rate not available. Foreign invoices without a monthly average rate count as zero here.
+            </div>
+        @endif
+
         @php
             $startYear = request()->input('year', $currentYear);
             $lastYear = $startYear - 1;

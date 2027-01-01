@@ -27,6 +27,10 @@ class EmployeeController extends Controller
 
     public function __construct(EmployeeService $service)
     {
+        $this->middleware('can:view,employee')->only(['show', 'basicDetails', 'hrDetails', 'financialdetails', 'employeeWorkHistory']);
+        $this->middleware('can:hr_employees.view')->only(['reviewDetails', 'showFTEdata']);
+        $this->middleware('can:hr_employees.update')->only(['createIndividualAssessment', 'updateEmployeeReviewers']);
+        $this->middleware('can:employee_salary.view')->only(['downloadPayroll', 'sendPayrollListMail']);
         $this->service = $service;
     }
 
@@ -141,7 +145,7 @@ class EmployeeController extends Controller
         return redirect()->back();
     }
 
-    public function downloadPayRoll(Request $request)
+    public function downloadPayroll(Request $request)
     {
         $exportType = $request->export;
         $currentMonth = date('M');

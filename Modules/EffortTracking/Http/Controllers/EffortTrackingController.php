@@ -13,6 +13,7 @@ class EffortTrackingController extends Controller
 
     public function __construct(EffortTrackingService $service)
     {
+        $this->middleware('can:projects.view')->only(['show']);
         $this->service = $service;
     }
 

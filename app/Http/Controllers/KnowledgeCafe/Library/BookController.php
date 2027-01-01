@@ -7,6 +7,7 @@ use App\Http\Requests\KnowledgeCafe\Library\BookRequest;
 use App\Models\KnowledgeCafe\Library\Book;
 use App\Models\KnowledgeCafe\Library\BookAMonth;
 use App\Models\KnowledgeCafe\Library\BookCategory;
+use App\Rules\UploadedFileType;
 use App\Services\BookServices;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -141,6 +142,9 @@ class BookController extends Controller
      */
     public function fetchBookInfo(BookRequest $request)
     {
+        $request->validate([
+            'book_image' => ['nullable', 'file', new UploadedFileType(UploadedFileType::IMAGES), 'max:10240'],
+        ]);
         $validated = $request->validated();
         $method = $validated['add_method'];
         $ISBN = null;

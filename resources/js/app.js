@@ -802,6 +802,10 @@ if (document.getElementById("show_and_save_book")) {
 					if (Object.keys(this.book).length) {
 						this.showInfo = true;
 					}
+				}).catch((error) => {
+					this.buttons.disableSubmitButton = false;
+					let errors = error.response && error.response.data.errors;
+					alert(errors ? Object.values(errors).join("\n") : "Error:Please try again");
 				});
 			},
 

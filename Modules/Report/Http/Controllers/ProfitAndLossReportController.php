@@ -6,6 +6,7 @@ use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Maatwebsite\Excel\Facades\Excel;
+use Modules\Invoice\Services\CurrencyService;
 use Modules\Report\Exports\ProfitAndLossReportExport;
 use Modules\Report\Services\Finance\ProfitAndLossReportService;
 use Modules\Report\Services\Finance\ReportDataService;
@@ -23,6 +24,8 @@ class ProfitAndLossReportController extends Controller
 
     public function index()
     {
+        $this->authorize('finance_reports.view');
+
         return view('report::finance.profit-and-loss.index');
     }
 
@@ -45,6 +48,7 @@ class ProfitAndLossReportController extends Controller
             'reportData' => $reportData,
             'currentYear' => $currentYear,
             'allAmounts' => $allAmounts,
+            'isRateMissing' => app(CurrencyService::class)->getCurrentRatesInINR() === null,
         ]);
     }
 
@@ -58,6 +62,7 @@ class ProfitAndLossReportController extends Controller
 
     public function profitAndLossReportExport()
     {
+        $this->authorize('finance_reports.view');
         $currentYear = date('m') > 03 ? date('Y') + 1 : date('Y');
 
         $filters = $this->filters($currentYear);

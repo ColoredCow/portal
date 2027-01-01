@@ -29,7 +29,7 @@ Route::prefix('invoice')->middleware('auth')->group(function () {
     Route::get('/tax-report', 'InvoiceController@taxReport')->name('invoice.tax-report');
     Route::get('/tax-report-export', 'InvoiceController@taxReportExport')->name('invoice.tax-report-export');
     Route::get('/create', 'InvoiceController@create')->name('invoice.create');
-    Route::get('/dashboard', 'InvoiceController@dashboard')->name('invoice.dashboard');
+    Route::get('/dashboard', 'InvoiceController@dashboard')->name('invoice.dashboard')->middleware('can:finance_invoices.view');
     Route::post('/send-invoice-mail', 'InvoiceController@sendInvoice')->name('invoice.send-invoice-mail');
     Route::post('/', 'InvoiceController@store')->name('invoice.store');
     Route::get('/{invoice}/edit', 'InvoiceController@edit')->name('invoice.edit');

@@ -8,6 +8,12 @@ use Modules\Salary\Http\Requests\SalarySettingRequest;
 
 class SalarySettingController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:employee_salary_settings.view')->only(['index']);
+        $this->middleware('can:employee_salary_settings.update')->only(['update']);
+    }
+
     /**
      * Display a listing of the resource.
      */

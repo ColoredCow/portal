@@ -2,6 +2,7 @@
 
 namespace Modules\ProjectContract\Http\Requests;
 
+use App\Rules\UploadedFileType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProjectContractRequest extends FormRequest
@@ -15,7 +16,7 @@ class ProjectContractRequest extends FormRequest
     {
         return [
             'website_url' => 'required|active_url',
-            'logo_img'  => 'required',
+            'logo_img'  => ['required', 'file', new UploadedFileType(UploadedFileType::LOGOS), 'max:2048'],
             'authority_name' => 'required|string',
             'contract_date_for_signing' => 'required|date',
             'contract_date_for_effective' => 'required|date',

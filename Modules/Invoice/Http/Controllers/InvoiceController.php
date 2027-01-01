@@ -2,6 +2,7 @@
 
 namespace Modules\Invoice\Http\Controllers;
 
+use App\Rules\UploadedFileType;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -76,13 +77,15 @@ class InvoiceController extends Controller
      */
     public function store(Request $request)
     {
-        $this->service->store($request->all());
+        $request->validate(['invoice_file' => $this->invoiceFileRules('required')]);
+        $this->service->store($request->except('file_path'));
 
         return redirect(route('invoice.index'))->with('success', 'Invoice created successfully!');
     }
 
     public function generateInvoice(Request $request)
     {
+        $this->authorize('viewAny', Invoice::class);
         $data = $this->service->getInvoiceData([
             'client_id' => $request->client_id,
             'project_id' => $request->project_id,
@@ -128,7 +131,8 @@ class InvoiceController extends Controller
      */
     public function update(Request $request, Invoice $invoice)
     {
-        $this->service->update($request->all(), $invoice);
+        $request->validate(['invoice_file' => $this->invoiceFileRules('nullable')]);
+        $this->service->update($request->except('file_path'), $invoice);
 
         return redirect(route('invoice.index'))->with('success', 'Invoice updated successfully!');
     }
@@ -145,6 +149,8 @@ class InvoiceController extends Controller
 
     public function getInvoiceFile($invoiceID)
     {
+        $this->authorize('viewAny', Invoice::class);
+
         return $this->service->getInvoiceFile($invoiceID);
     }
 
@@ -174,6 +180,7 @@ class InvoiceController extends Controller
 
     public function sendReminderEmail(Request $request)
     {
+        $this->authorize('viewAny', Invoice::class);
         $invoice = Invoice::find($request->invoice_id);
         $this->service->sendInvoiceReminder($invoice, $request->all());
 
@@ -182,6 +189,7 @@ class InvoiceController extends Controller
 
     public function sendInvoice(Request $request)
     {
+        $this->authorize('viewAny', Invoice::class);
         $this->service->sendInvoice($request->all());
 
         return redirect()->back()->with('status', 'Invoice saved successfully.');
@@ -201,5 +209,10 @@ class InvoiceController extends Controller
         $filters = $request->all();
 
         return $this->service->yearlyInvoiceReportExport($filters, $request);
+    }
+
+    private function invoiceFileRules(string $presence): array
+    {
+        return [$presence, 'file', new UploadedFileType(UploadedFileType::PDF), 'max:10240'];
     }
 }

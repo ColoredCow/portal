@@ -19,7 +19,13 @@ Route::get('/', function () {
     return redirect('login');
 });
 
-Auth::routes();
+// People sign in with Google. The email and password pages are for local development only.
+$hasPasswordPages = app()->environment('local');
+Auth::routes(['login' => false, 'register' => $hasPasswordPages, 'reset' => $hasPasswordPages]);
+Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
+if ($hasPasswordPages) {
+    Route::post('login', 'Auth\LoginController@login');
+}
 
 Route::get('home', 'HomeController@index')->name('home');
 

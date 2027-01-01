@@ -18,6 +18,9 @@ class ProspectController extends Controller
 
     public function __construct(ProspectService $service)
     {
+        $this->middleware('can:prospect.view')->only(['index', 'show']);
+        $this->middleware('can:prospect.create')->only(['create', 'store']);
+        $this->middleware('can:prospect.update')->only(['edit', 'update', 'commentUpdate', 'insightsUpdate']);
         $this->service = $service;
     }
 

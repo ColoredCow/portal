@@ -157,6 +157,19 @@ class Invoice extends Model implements Auditable
         return substr($this->invoice_number, 0, -4);
     }
 
+    /**
+     * The name people see on the file when the portal emails it or copies it to Google Drive.
+     */
+    public function getFileNameAttribute(): string
+    {
+        // Invoices from before the portal had invoice numbers have 'NA' as their number.
+        if (! $this->invoice_number || $this->invoice_number === 'NA') {
+            return basename($this->file_path);
+        }
+
+        return $this->invoice_number . '.pdf';
+    }
+
     public function isAmountInINR()
     {
         return $this->currency == 'INR';

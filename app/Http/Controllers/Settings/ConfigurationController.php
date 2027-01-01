@@ -15,6 +15,8 @@ class ConfigurationController extends Controller
 
     public function __construct(SettingService $service)
     {
+        $this->middleware('can:view,App\Models\Setting')->only(['index']);
+        $this->middleware('can:update,App\Models\Setting')->only(['updateAll']);
         $this->service = $service;
     }
 

@@ -3,6 +3,7 @@
 namespace Modules\Project\Services;
 
 use App\Models\Comment;
+use App\Rules\UploadedFileType;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Support\Arr;
@@ -201,7 +202,7 @@ class ProjectService implements ProjectServiceContract
         if ($data['contract_file'] ?? null) {
             $file = $data['contract_file'];
             $folder = '/contract/' . date('Y') . '/' . date('m');
-            $fileName = $file->getClientOriginalName();
+            $fileName = UploadedFileType::storageName($file, UploadedFileType::PDF, $project->name . ' contract');
             $filePath = Storage::putFileAs($folder, $file, $fileName);
             ProjectContract::updateOrCreate(
                 ['project_id' => $project->id],
@@ -409,14 +410,12 @@ class ProjectService implements ProjectServiceContract
         return $invoiceTerms;
     }
 
-    public function saveOrUpdateDeliveryReport($data, $project, $index)
+    public function saveOrUpdateDeliveryReport($data, $project)
     {
         if ($data['delivery_report'] ?? null) {
             $file = $data['delivery_report'];
             $folder = '/delivery_report/' . date('Y') . '/' . date('m');
-            $originalName = $file->getClientOriginalName();
-            $extension = $file->getClientOriginalExtension();
-            $fileName = $project->name . '_' . $index + 1 . '.' . $extension;
+            $fileName = UploadedFileType::storageName($file, UploadedFileType::DOCUMENTS, $project->name . ' delivery report');
 
             return Storage::putFileAs($folder, $file, $fileName);
         }
@@ -671,7 +670,7 @@ class ProjectService implements ProjectServiceContract
         $existingTerms = $project->invoiceTerms()->get()->keyBy('id');
 
         $termIds = [];
-        foreach ($invoiceTerms as $index => $term) {
+        foreach ($invoiceTerms as $term) {
             $termId = $term['id'] ?? null;
             $invoice = $project->invoices()->where('sent_on', $term['invoice_date'])->first();
 
@@ -680,7 +679,7 @@ class ProjectService implements ProjectServiceContract
                 $filePath = $existingTerm->delivery_report;
 
                 if (isset($term['delivery_report'])) {
-                    $filePath = $this->saveOrUpdateDeliveryReport($term, $project, $index);
+                    $filePath = $this->saveOrUpdateDeliveryReport($term, $project);
                 }
 
                 $existingTerm->update([
@@ -695,7 +694,7 @@ class ProjectService implements ProjectServiceContract
                 $this->addCommentOnInvoiceTerm($term, $existingTerm);
                 $termIds[] = $termId;
             } else {
-                $filePath = $this->saveOrUpdateDeliveryReport($term, $project, $index);
+                $filePath = $this->saveOrUpdateDeliveryReport($term, $project);
                 $newTerm = $project->invoiceTerms()->create([
                     'project_id' => $project->id,
                     'invoice_date' => $term['invoice_date'],

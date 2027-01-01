@@ -8,6 +8,12 @@ use Modules\Report\Http\Requests\ReportRequest;
 
 class ReportController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('permission:report.view|sales_reports.view')->only(['index', 'show']);
+        $this->middleware('can:report.edit')->only(['store', 'edit', 'update', 'delete']);
+    }
+
     /**
      * Display a listing of the resource.
      */
