@@ -59,6 +59,10 @@
                             </div>
                         </div>
                     </form>
+                    @else
+                        @error('email')
+                            <div class="alert alert-danger text-center">{{ $message }}</div>
+                        @enderror
                     @endenv
 
                     <div class="d-flex align-items-center justify-content-center mt-5">
