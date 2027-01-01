@@ -23,6 +23,8 @@ class ProfitAndLossReportController extends Controller
 
     public function index()
     {
+        $this->authorize('finance_reports.view');
+
         return view('report::finance.profit-and-loss.index');
     }
 
@@ -58,6 +60,7 @@ class ProfitAndLossReportController extends Controller
 
     public function profitAndLossReportExport()
     {
+        $this->authorize('finance_reports.view');
         $currentYear = date('m') > 03 ? date('Y') + 1 : date('Y');
 
         $filters = $this->filters($currentYear);

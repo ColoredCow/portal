@@ -19,6 +19,7 @@ class InvoiceController extends Controller
 {
     public function __construct()
     {
+        $this->middleware('can:finance_invoices.view')->only(['download']);
         $this->authorizeResource(Invoice::class);
     }
 

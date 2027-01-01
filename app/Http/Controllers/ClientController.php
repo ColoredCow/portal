@@ -9,6 +9,7 @@ class ClientController extends Controller
 {
     public function __construct()
     {
+        $this->middleware('permission:clients.view|finance_invoices.view')->only(['getProjects']);
         $this->authorizeResource(Client::class);
     }
 
