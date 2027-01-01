@@ -3,9 +3,9 @@
 namespace Modules\Invoice\Observers;
 
 use Illuminate\Support\Facades\DB;
+use Modules\Invoice\Contracts\CurrencyServiceContract;
 use Modules\Invoice\Entities\Invoice;
 use Modules\Invoice\Entities\InvoicesAnalyticsEncryptedData;
-use Modules\Invoice\Services\CurrencyService;
 
 class InvoiceObserver
 {
@@ -17,22 +17,9 @@ class InvoiceObserver
      */
     public function created(Invoice $invoice)
     {
-        $conversionRates = new CurrencyService();
-        $conversionRate = $conversionRates->getAllCurrentRatesInINR();
-        $initial = config('invoice.currency_initials');
-
-        switch (strtoupper($invoice->client->country->currency)) {
-            case $initial['usd']:
-                $invoice->sent_conversion_rate = $conversionRate['USDINR'];
-                break;
-
-            case $initial['eur']:
-                $invoice->sent_conversion_rate = round(($conversionRate['USDINR']) / ($conversionRate['USDEUR']), 2);
-                break;
-
-            case $initial['swi']:
-                $invoice->sent_conversion_rate = round(($conversionRate['USDINR']) / ($conversionRate['USDCHF']), 2);
-                break;
+        $rate = $this->getRateInINR(strtoupper($invoice->client->country->currency));
+        if ($rate) {
+            $invoice->sent_conversion_rate = $rate;
         }
 
         $invoice->save();
@@ -120,5 +107,26 @@ class InvoiceObserver
         $result = DB::select("SELECT TO_BASE64(AES_ENCRYPT('" . $value . "', '" . config('database.connections.mysql.encryption_key') . "')) AS encrypted_value");
 
         return $result[0]->encrypted_value;
+    }
+
+    /**
+     * Rupees for one unit of the currency, or null when it needs no rate or none is known.
+     */
+    private function getRateInINR(string $currency): ?float
+    {
+        $initial = config('invoice.currency_initials');
+        if (! in_array($currency, $initial)) {
+            return null;
+        }
+
+        $rates = app(CurrencyServiceContract::class)->getAllCurrentRatesInINR();
+        $rupeesPerDollar = $rates['USDINR'] ?? null;
+        if ($currency == $initial['usd']) {
+            return $rupeesPerDollar;
+        }
+
+        $unitsPerDollar = $rates[$currency == $initial['eur'] ? 'USDEUR' : 'USDCHF'] ?? null;
+
+        return $rupeesPerDollar && $unitsPerDollar ? round($rupeesPerDollar / $unitsPerDollar, 2) : null;
     }
 }

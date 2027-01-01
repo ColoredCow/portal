@@ -7,7 +7,6 @@ use App\Models\Setting;
 use App\Traits\HasTags;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Modules\Communication\Traits\HasCalendarMeetings;
 use Modules\HR\Emails\Recruitment\Applicant\OnHold;
@@ -248,7 +247,6 @@ class ApplicationRound extends Model
                 User::create([
                     'email' => $email,
                     'name' => $applicant->name,
-                    'password' => Hash::make($attr['onboard_password']),
                     'provider' => 'google',
                     'provider_id' => '',
                 ]);

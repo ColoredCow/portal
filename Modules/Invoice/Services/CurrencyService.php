@@ -12,10 +12,13 @@ class CurrencyService implements CurrencyServiceContract
 {
     // Exchange Rate API, see https://docs.apilayer.com/apilayer/docs/exchange-rate-api
     private const LOOKUP_URL = 'https://api.apilayer.net/exchangerate/latest';
-    private const LOOKUP_TIMEOUT = 10;
+    private const LOOKUP_TIMEOUT = 5;
 
     private const RATES_KEY = 'usd_exchange_rates';
+    private const LAST_KNOWN_RATES_KEY = 'last_known_usd_exchange_rates';
+
     private const KEEP_RATES_FOR = 4 * 60 * 60;
+    private const RETRY_AFTER = 10 * 60;
 
     private $client;
 
@@ -28,34 +31,63 @@ class CurrencyService implements CurrencyServiceContract
     }
 
     /**
-     * Rupees for one US dollar.
+     * Rupees for one US dollar, or null when the portal knows no rate.
      */
-    public function getCurrentRatesInINR()
+    public function getCurrentRatesInINR(): ?float
     {
-        return round($this->getAllCurrentRatesInINR()['USDINR'], 2);
+        $rates = $this->getAllCurrentRatesInINR();
+
+        return isset($rates['USDINR']) ? round($rates['USDINR'], 2) : null;
     }
 
     /**
      * Rates for one US dollar, for example ['USDINR' => 93.61, 'USDEUR' => 0.95, 'USDCHF' => 0.87].
+     *
+     * A failed lookup never throws. The portal then uses the last known rates,
+     * then the default dollar rate, then an empty list.
      */
-    public function getAllCurrentRatesInINR()
+    public function getAllCurrentRatesInINR(): array
     {
         if (! config('services.currencylayer.access_key')) {
-            return ['USDINR' => round((float) config('services.currencylayer.default_rate'), 2)];
+            return $this->defaultRates();
         }
 
-        return Cache::remember(self::RATES_KEY, self::KEEP_RATES_FOR, function () {
-            return $this->fetchDollarRates();
-        });
+        $rates = Cache::get(self::RATES_KEY);
+        if (is_array($rates)) {
+            return $rates;
+        }
+
+        $rates = $this->fetchDollarRates();
+        if ($rates) {
+            Cache::put(self::RATES_KEY, $rates, self::KEEP_RATES_FOR);
+            Cache::forever(self::LAST_KNOWN_RATES_KEY, $rates);
+
+            return $rates;
+        }
+
+        $rates = Cache::get(self::LAST_KNOWN_RATES_KEY) ?? $this->defaultRates();
+        Cache::put(self::RATES_KEY, $rates, self::RETRY_AFTER);
+
+        return $rates;
+    }
+
+    private function defaultRates(): array
+    {
+        $rate = config('services.currencylayer.default_rate');
+
+        return is_numeric($rate) ? ['USDINR' => round((float) $rate, 2)] : [];
     }
 
     /**
      * The free plan gives rates for one euro only, so the dollar rates are worked out from them.
      * Invoices store the dollar rate as it is, so it keeps the six decimals the service uses.
      */
-    private function fetchDollarRates(): array
+    private function fetchDollarRates(): ?array
     {
         $euroRates = $this->fetchEuroRates();
+        if (! $euroRates) {
+            return null;
+        }
 
         return [
             'USDINR' => round($euroRates['INR'] / $euroRates['USD'], 6),
@@ -64,7 +96,7 @@ class CurrencyService implements CurrencyServiceContract
         ];
     }
 
-    private function fetchEuroRates(): array
+    private function fetchEuroRates(): ?array
     {
         try {
             $response = $this->client->get(self::LOOKUP_URL, [
@@ -77,18 +109,30 @@ class CurrencyService implements CurrencyServiceContract
             ]);
         } catch (GuzzleException $exception) {
             // The original message holds the URL with the key, so it is not passed on.
-            throw new RuntimeException('Exchange rate lookup failed (no answer).');
+            $this->reportFailure('no answer');
+
+            return null;
         }
 
         $status = $response->getStatusCode();
         $answer = json_decode($response->getBody()->getContents(), true);
-        $rates = $answer['rates'] ?? [];
-        if ($status !== 200 || empty($rates['USD']) || empty($rates['INR']) || empty($rates['CHF'])) {
-            $errorCode = $answer['error']['code'] ?? 'none';
+        $rates = [];
+        foreach (['USD', 'INR', 'CHF'] as $currency) {
+            $rates[$currency] = (float) ($answer['rates'][$currency] ?? 0);
+        }
 
-            throw new RuntimeException("Exchange rate lookup failed (HTTP {$status}, error code {$errorCode}).");
+        if ($status !== 200 || min($rates) <= 0) {
+            $errorCode = $answer['error']['code'] ?? 'none';
+            $this->reportFailure("HTTP {$status}, error code {$errorCode}");
+
+            return null;
         }
 
         return $rates;
+    }
+
+    private function reportFailure(string $reason): void
+    {
+        report(new RuntimeException("Exchange rate lookup failed ({$reason}). The portal uses the last known or default rate."));
     }
 }

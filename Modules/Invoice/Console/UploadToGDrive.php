@@ -68,7 +68,7 @@ class UploadToGDrive extends Command
             $financialYear = $this->getFinancialYear($invoice->sent_on);
             $fileLocalPath = storage_path('app/' . $invoice->file_path);
             $isIndianInvoice = substr($invoice->invoice_number, 0, 2) == 'IN';
-            $googleDriveLink = $this->uploadFileToGoogleDrive($fileLocalPath, ($invoice->invoice_number ?: 'invoice-' . $invoice->id) . '.pdf', $monthFolderName, $financialYear, $isIndianInvoice);
+            $googleDriveLink = $this->uploadFileToGoogleDrive($fileLocalPath, $invoice->file_name, $monthFolderName, $financialYear, $isIndianInvoice);
 
             // Update the google_drive_link column of the invoice
             $invoice->google_drive_link = $googleDriveLink;

@@ -9,23 +9,31 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Modules\Invoice\Services\CurrencyService;
-use RuntimeException;
 use Tests\TestCase;
+use Throwable;
 
 class CurrencyServiceTest extends TestCase
 {
     private const EURO_RATES = ['USD' => 1.25, 'INR' => 100, 'CHF' => 0.95];
+    private const DOLLAR_RATES = ['USDINR' => 80.0, 'USDEUR' => 0.8, 'USDCHF' => 0.76];
+    private const DEFAULT_RATES = ['USDINR' => 80.13];
 
     private $lookups = [];
+
+    private $reported = [];
 
     protected function setUp(): void
     {
         parent::setUp();
 
         Cache::flush();
+        $this->mock(ExceptionHandler::class)->shouldReceive('report')->andReturnUsing(function (Throwable $exception) {
+            $this->reported[] = $exception;
+        });
         config([
             'services.currencylayer.access_key' => 'secret-test-key',
             'services.currencylayer.default_rate' => '80.129',
@@ -36,10 +44,8 @@ class CurrencyServiceTest extends TestCase
     {
         $service = $this->serviceWithAnswers($this->rates());
 
-        $this->assertEquals(
-            ['USDINR' => 80, 'USDEUR' => 0.8, 'USDCHF' => 0.76],
-            $service->getAllCurrentRatesInINR()
-        );
+        $this->assertSame(self::DOLLAR_RATES, $service->getAllCurrentRatesInINR());
+        $this->assertSame([], $this->reported);
     }
 
     public function test_it_rounds_the_rupee_rate_to_two_decimals()
@@ -83,12 +89,28 @@ class CurrencyServiceTest extends TestCase
         $this->assertCount(2, $this->lookups);
     }
 
+    public function test_it_uses_the_last_known_rates_when_the_lookup_fails()
+    {
+        $service = $this->serviceWithAnswers($this->rates(), $this->answer(429, []));
+        $service->getAllCurrentRatesInINR();
+
+        $this->travel(5)->hours();
+
+        $this->assertSame(self::DOLLAR_RATES, $service->getAllCurrentRatesInINR());
+        $this->assertSame(80.0, $service->getCurrentRatesInINR());
+        $this->assertCount(2, $this->lookups);
+    }
+
     /**
      * @dataProvider failedAnswers
      */
-    public function test_it_reports_a_failed_lookup_without_the_key(int $status, array $body, string $reason)
+    public function test_it_uses_the_default_rate_and_reports_a_failed_lookup_without_the_key(int $status, $body, string $reason)
     {
-        $this->assertLookupFails($this->serviceWithAnswers($this->answer($status, $body)), $reason);
+        $service = $this->serviceWithAnswers($this->answer($status, $body));
+
+        $this->assertSame(self::DEFAULT_RATES, $service->getAllCurrentRatesInINR());
+        $this->assertSame(80.13, $service->getCurrentRatesInINR());
+        $this->assertFailureReported($reason);
     }
 
     public function failedAnswers()
@@ -99,23 +121,41 @@ class CurrencyServiceTest extends TestCase
             'monthly limit reached' => [429, ['message' => 'You have exceeded your monthly limit.'], 'HTTP 429, error code none'],
             'a currency is missing' => [200, ['success' => true, 'rates' => ['USD' => 1.25, 'INR' => 100]], 'HTTP 200, error code none'],
             'a rate is zero' => [200, ['success' => true, 'rates' => ['USD' => 0, 'INR' => 100, 'CHF' => 0.95]], 'HTTP 200, error code none'],
+            'a rate is not a number' => [200, ['success' => true, 'rates' => ['USD' => 1.25, 'INR' => 'n/a', 'CHF' => 0.95]], 'HTTP 200, error code none'],
+            'the answer is only text' => [200, 'Bad gateway', 'HTTP 200, error code none'],
         ];
     }
 
-    public function test_it_reports_a_missing_answer_without_the_key()
+    public function test_it_uses_the_default_rate_and_reports_a_missing_answer_without_the_key()
     {
         $url = 'https://api.apilayer.net/exchangerate/latest?access_key=secret-test-key';
         $service = $this->serviceWithAnswers(new ConnectException("cURL error 28 for {$url}", new Request('GET', $url)));
 
-        $this->assertLookupFails($service, 'no answer');
+        $this->assertSame(self::DEFAULT_RATES, $service->getAllCurrentRatesInINR());
+        $this->assertFailureReported('no answer');
     }
 
-    public function test_it_asks_again_after_a_failed_lookup()
+    public function test_it_returns_no_rate_when_none_is_known()
+    {
+        config(['services.currencylayer.default_rate' => '']);
+        $service = $this->serviceWithAnswers($this->answer(500, []));
+
+        $this->assertSame([], $service->getAllCurrentRatesInINR());
+        $this->assertNull($service->getCurrentRatesInINR());
+    }
+
+    public function test_it_waits_ten_minutes_before_it_asks_again_after_a_failure()
     {
         $service = $this->serviceWithAnswers($this->answer(500, []), $this->rates());
 
-        $this->assertLookupFails($service, 'HTTP 500');
-        $this->assertSame(80.0, $service->getCurrentRatesInINR());
+        $service->getAllCurrentRatesInINR();
+        $service->getAllCurrentRatesInINR();
+        $this->assertCount(1, $this->lookups);
+
+        $this->travel(11)->minutes();
+
+        $this->assertSame(self::DOLLAR_RATES, $service->getAllCurrentRatesInINR());
+        $this->assertCount(2, $this->lookups);
     }
 
     /**
@@ -136,8 +176,9 @@ class CurrencyServiceTest extends TestCase
         $service = $this->serviceWithAnswers();
 
         $this->assertSame(80.13, $service->getCurrentRatesInINR());
-        $this->assertSame(['USDINR' => 80.13], $service->getAllCurrentRatesInINR());
+        $this->assertSame(self::DEFAULT_RATES, $service->getAllCurrentRatesInINR());
         $this->assertCount(0, $this->lookups);
+        $this->assertSame([], $this->reported);
     }
 
     private function serviceWithAnswers(...$answers): CurrencyService
@@ -153,22 +194,15 @@ class CurrencyServiceTest extends TestCase
         return $this->answer(200, ['success' => true, 'base' => 'EUR', 'rates' => $rates]);
     }
 
-    private function answer(int $status, array $body): Response
+    private function answer(int $status, $body): Response
     {
         return new Response($status, ['Content-Type' => 'application/json'], json_encode($body));
     }
 
-    private function assertLookupFails(CurrencyService $service, string $reason): void
+    private function assertFailureReported(string $reason): void
     {
-        try {
-            $service->getAllCurrentRatesInINR();
-        } catch (RuntimeException $exception) {
-            $this->assertStringContainsString($reason, $exception->getMessage());
-            $this->assertStringNotContainsString('secret-test-key', (string) $exception);
-
-            return;
-        }
-
-        $this->fail('The lookup did not fail.');
+        $this->assertCount(1, $this->reported);
+        $this->assertStringContainsString($reason, $this->reported[0]->getMessage());
+        $this->assertStringNotContainsString('secret-test-key', (string) $this->reported[0]);
     }
 }
