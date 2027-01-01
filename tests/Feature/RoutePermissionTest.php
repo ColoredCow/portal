@@ -85,9 +85,6 @@ class RoutePermissionTest extends TestCase
         'HR\Recruitment\JobController@storeResponse',
         'HR\Recruitment\JobController@unflagDesiredResume',
         'HR\Universities\ReportController@index',
-        'Infrastructure\InfrastructureController@getBillingDetails',
-        'Infrastructure\InfrastructureController@getInstances',
-        'Infrastructure\InfrastructureController@getS3Buckets',
         'Invoice\InvoiceController@generateInvoice',
         'Invoice\InvoiceController@getInvoiceFile',
         'Invoice\InvoiceController@invoiceDetails',
@@ -171,7 +168,6 @@ class RoutePermissionTest extends TestCase
     {
         foreach ([
             'finance_reports.view', 'finance_invoices.view', 'hr_employees.view', 'hr_universities_reports.view', 'employee_salary.view',
-            'infrastructure.backups.view', 'infrastructure.ec2-instances.view', 'infrastructure.billings.view',
         ] as $permission) {
             Permission::findOrCreate($permission);
         }

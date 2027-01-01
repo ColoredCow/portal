@@ -23,8 +23,7 @@ class ManageRolesTest extends TestCase
         }
     }
 
-    /** @test */
-    public function it_saves_the_roles_of_a_user()
+    public function test_it_saves_the_roles_of_a_user()
     {
         $this->signInWith('user_management.update');
         $user = User::factory()->create();
@@ -35,8 +34,7 @@ class ManageRolesTest extends TestCase
         $this->assertTrue($user->fresh()->hasRole('intern'));
     }
 
-    /** @test */
-    public function it_refuses_role_changes_without_the_permission()
+    public function test_it_refuses_role_changes_without_the_permission()
     {
         $this->signInWith(null);
         $user = auth()->user();
@@ -47,8 +45,7 @@ class ManageRolesTest extends TestCase
         $this->assertFalse($user->fresh()->hasRole('intern'));
     }
 
-    /** @test */
-    public function it_refuses_to_add_a_role_without_the_permission()
+    public function test_it_refuses_to_add_a_role_without_the_permission()
     {
         $this->signInWith(null);
 
@@ -57,8 +54,7 @@ class ManageRolesTest extends TestCase
         $this->assertDatabaseMissing('roles', ['name' => 'helper']);
     }
 
-    /** @test */
-    public function it_deletes_a_role()
+    public function test_it_deletes_a_role()
     {
         $this->signInWith('user_role_management.delete');
 
@@ -67,8 +63,7 @@ class ManageRolesTest extends TestCase
         $this->assertDatabaseMissing('roles', ['name' => 'intern']);
     }
 
-    /** @test */
-    public function it_refuses_to_delete_a_role_without_the_permission()
+    public function test_it_refuses_to_delete_a_role_without_the_permission()
     {
         $this->signInWith(null);
 
@@ -77,8 +72,7 @@ class ManageRolesTest extends TestCase
         $this->assertDatabaseHas('roles', ['name' => 'intern']);
     }
 
-    /** @test */
-    public function it_saves_the_roles_of_a_user_from_the_settings_page()
+    public function test_it_saves_the_roles_of_a_user_from_the_settings_page()
     {
         $this->signInWith('settings.update');
         $user = User::factory()->create();
@@ -89,8 +83,7 @@ class ManageRolesTest extends TestCase
         $this->assertTrue($user->fresh()->hasRole('intern'));
     }
 
-    /** @test */
-    public function it_saves_the_permissions_of_a_role()
+    public function test_it_saves_the_permissions_of_a_role()
     {
         $this->signInWith('settings.update');
         $role = Role::findByName('intern');
