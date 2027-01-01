@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 
 class BankDetailController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:view,App\Models\Setting')->only(['index']);
+        $this->middleware('can:update,App\Models\Setting')->only(['create', 'store', 'update']);
+    }
+
     public function index()
     {
         $bankDetails = BankDetails::all();
