@@ -477,7 +477,7 @@
 
 
             mounted() {
-                this.rate = this.calculateExchangeRate()['value'].toFixed(2);
+                this.rate = (this.calculateExchangeRate()['value'] || 0).toFixed(2);
                 this.url = this.calculateExchangeRate()['url'];
             },
 
