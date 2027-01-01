@@ -8,6 +8,7 @@
                 <div class="card-header">{{ __('Login') }}</div>
 
                 <div class="card-body">
+                    @env('local')
                     <form method="POST" action="{{ route('login') }}">
                         @csrf
                         @samlidp
@@ -58,6 +59,7 @@
                             </div>
                         </div>
                     </form>
+                    @endenv
 
                     <div class="d-flex align-items-center justify-content-center mt-5">
                         <a href="{{ url('auth/google') }}" class="btn btn-outline-primary btn-lg px-5">
