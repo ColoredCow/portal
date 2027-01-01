@@ -2,6 +2,7 @@
 
 namespace Modules\Invoice\Http\Controllers;
 
+use App\Rules\UploadedFileType;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -76,6 +77,7 @@ class InvoiceController extends Controller
      */
     public function store(Request $request)
     {
+        $request->validate(['invoice_file' => $this->invoiceFileRules('required')]);
         $this->service->store($request->all());
 
         return redirect(route('invoice.index'))->with('success', 'Invoice created successfully!');
@@ -128,6 +130,7 @@ class InvoiceController extends Controller
      */
     public function update(Request $request, Invoice $invoice)
     {
+        $request->validate(['invoice_file' => $this->invoiceFileRules('nullable')]);
         $this->service->update($request->all(), $invoice);
 
         return redirect(route('invoice.index'))->with('success', 'Invoice updated successfully!');
@@ -201,5 +204,10 @@ class InvoiceController extends Controller
         $filters = $request->all();
 
         return $this->service->yearlyInvoiceReportExport($filters, $request);
+    }
+
+    private function invoiceFileRules(string $presence): array
+    {
+        return [$presence, 'file', new UploadedFileType(UploadedFileType::PDF), 'max:10240'];
     }
 }

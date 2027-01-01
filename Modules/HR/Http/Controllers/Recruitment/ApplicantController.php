@@ -4,6 +4,7 @@ namespace Modules\HR\Http\Controllers\Recruitment;
 
 use App\Imports\ApplicationImport;
 use App\Models\Setting;
+use App\Rules\UploadedFileType;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -71,6 +72,9 @@ class ApplicantController extends Controller
      */
     public function importExcel(Request $request)
     {
+        $request->validate([
+            'excel_file' => ['required', 'file', new UploadedFileType(UploadedFileType::SPREADSHEETS), 'max:10240'],
+        ]);
         $job = Job::find($request->job_id);
         Excel::import(new ApplicationImport($job), request()->file('excel_file'));
 

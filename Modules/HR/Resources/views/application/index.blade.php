@@ -5,6 +5,7 @@
     <br>
     @include('hr.menu')
     <br>
+    @include('status', ['errors' => $errors->all()])
     <div class="row">
         <div class="col-md-6">
             <h1>Applications</h1>

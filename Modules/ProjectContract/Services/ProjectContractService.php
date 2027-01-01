@@ -2,6 +2,7 @@
 
 namespace Modules\ProjectContract\Services;
 
+use App\Rules\UploadedFileType;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\ProjectContract\Entities\Contract;
@@ -89,18 +90,13 @@ class ProjectContractService
 
     public function update(ProjectContractRequest $request, $id)
     {
-        if ($request->hasFile('logo_img')) {
-            $file = $request->file('logo_img');
-            $path = 'app/public/contractlogo';
-            $imageName = $file->getClientOriginalName();
-            $file->move(storage_path($path), $imageName);
-        }
         $validated = $request->validated();
+        $logo = $validated['logo_img'];
         $ProjectContractMeta = ProjectContractMeta::find($id);
 
         $ProjectContractMeta->client_id = $request->get('client_id');
         $ProjectContractMeta->website_url = $validated['website_url'];
-        $ProjectContractMeta->logo_img = $validated['logo_img'];
+        $ProjectContractMeta->logo_img = $logo->storeAs('contractlogo', UploadedFileType::storageName($logo), 'public');
         $ProjectContractMeta->authority_name = $validated['authority_name'];
         $ProjectContractMeta->contract_date_for_signing = $validated['contract_date_for_signing'];
         $ProjectContractMeta->contract_date_for_effective = $validated['contract_date_for_effective'];

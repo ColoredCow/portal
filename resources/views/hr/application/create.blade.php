@@ -106,7 +106,7 @@
                                     <div class="d-flex">
                                         <div class="custom-file mb-3">
                                             <input type="file" id="resume_file" name="resume_file"
-                                                class="custom-file-input" required="required" accept="application/pdf">
+                                                class="custom-file-input" required="required" accept=".pdf,.doc,.docx">
                                             <label for="resume" class="custom-file-label">Choose file</label>
                                         </div>
                                     </div>

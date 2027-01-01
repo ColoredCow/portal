@@ -88,6 +88,7 @@ class SendInvoiceMail extends Mailable
 
         return $mail->subject($subject)
             ->attach($invoiceFile, [
+                'as' => ($this->invoice->invoice_number ?: 'invoice') . '.pdf',
                 'mime' => 'application/pdf',
             ])->view('mail.plain')->with([
                 'body' => $body,

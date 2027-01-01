@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Finance;
 
+use App\Rules\UploadedFileType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class InvoiceRequest extends FormRequest
@@ -35,7 +36,7 @@ class InvoiceRequest extends FormRequest
             'request_from_billing' => 'nullable|boolean',
         ];
         if ($this->method() === 'POST') {
-            $rules['invoice_file'] = 'required|file';
+            $rules['invoice_file'] = ['required', 'file', new UploadedFileType(UploadedFileType::PDF), 'max:10240'];
         }
 
         return $rules;

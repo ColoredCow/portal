@@ -3,6 +3,7 @@
 namespace Modules\Client\Services;
 
 use App\Models\Country;
+use App\Rules\UploadedFileType;
 use Illuminate\Support\Facades\Storage;
 use Modules\Client\Contracts\ClientServiceContract;
 use Modules\Client\Entities\Client;
@@ -224,7 +225,7 @@ class ClientService implements ClientServiceContract
         if ($data['contract_file'] ?? null) {
             $file = $data['contract_file'];
             $folder = '/clientcontract/' . date('Y') . '/' . date('m');
-            $fileName = $file->getClientOriginalName();
+            $fileName = UploadedFileType::storageName($file, $client->name . ' contract');
             $filePath = Storage::putFileAs($folder, $file, $fileName);
             $start_date = $data['start_date'] ?? null;
             $end_date = $data['end_date'] ?? null;
