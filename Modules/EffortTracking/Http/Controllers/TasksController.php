@@ -14,6 +14,7 @@ class TasksController extends Controller
 
     public function __construct(TaskServiceContract $service)
     {
+        $this->middleware('can:projects.view');
         $this->service = $service;
     }
 

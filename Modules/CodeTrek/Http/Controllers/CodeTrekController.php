@@ -17,6 +17,7 @@ class CodeTrekController extends Controller
 
     public function __construct(CodeTrekService $service)
     {
+        $this->middleware('can:codetrek.view');
         // $this->authorizeResource(CodeTrekApplicant::class);    There are some issues in the production, which is why these lines are commented out.
         $this->service = $service;
     }

@@ -6,6 +6,11 @@ use Illuminate\Routing\Controller;
 
 class NDADocumentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:nda_settings.view');
+    }
+
     /**
      * Display a listing of the resource.
      */
