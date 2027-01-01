@@ -105,7 +105,7 @@
                         @php
                             $commencementDate = optional($employeeCurrentSalaryObject)->commencement_date;
                             $diff = now()->diff($commencementDate);
-                            $diffInDays =  now()->diffInDays($commencementDate);
+                            $diffInDays = (int) now()->diffInDays($commencementDate, true);
                             $totalMonths = $diff->y * 12 + $diff->m;
                             $totalDays = $diff->d;
                             $humanReadableTimeDifference = $totalMonths . " months and " . $totalDays . " days";

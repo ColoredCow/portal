@@ -73,7 +73,7 @@
                             $isClientContract = $contractType === 'client';
                             $contract = $isClientContract ? $clientData->clientContracts->first() : $project;
                             $endDate = $isClientContract ? $contract->end_date : $project->end_date;
-                            $endDateDiff = $endDate ? $endDate->diffInDays(now()) : null;
+                            $endDateDiff = $endDate ? (int) $endDate->diffInDays(now(), true) : null;
                             $endDateAlert = $endDateDiff !== null && $endDateDiff < $contractEndDateThreshold;
                             $endDatePassed = $endDate && $endDate->isPast();
                             $isLastProject = $key === $totalProjects - 1;
