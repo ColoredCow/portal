@@ -45,6 +45,10 @@ class RemoveInfrastructurePermissionsTest extends TestCase
         $this->migration()->up();
 
         $this->assertFalse($user->fresh()->can('infrastructure.billings.view'));
+        $this->assertNotContains(
+            'infrastructure.billings.view',
+            app(PermissionRegistrar::class)->getPermissions()->pluck('name')->all()
+        );
     }
 
     /** @test */
