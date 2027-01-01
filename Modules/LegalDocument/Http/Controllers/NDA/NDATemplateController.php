@@ -9,6 +9,13 @@ use Modules\LegalDocument\Entities\LegalDocumentTemplate;
 
 class NDATemplateController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:nda_settings.view')->only(['index', 'show', 'showPreview']);
+        $this->middleware('can:nda_settings.create')->only(['create', 'store']);
+        $this->middleware('can:nda_settings.update')->only(['update']);
+    }
+
     /**
      * Display a listing of the resource.
      */

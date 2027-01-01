@@ -15,6 +15,10 @@ class ProjectContractController extends Controller
     protected $mailservice;
     public function __construct(ProjectContractService $service, ProjectContractMailService $mailservice)
     {
+        $this->middleware('can:finance_invoices.view')->only(['index', 'viewContract']);
+        $this->middleware('can:finance_invoices.create')->only(['viewForm', 'store']);
+        $this->middleware('can:finance_invoices.update')->only(['edit', 'update', 'sendReview', 'sendFinanceReview', 'internalResponse']);
+        $this->middleware('can:finance_invoices.delete')->only(['delete']);
         $this->service = $service;
         $this->mailservice = $mailservice;
     }

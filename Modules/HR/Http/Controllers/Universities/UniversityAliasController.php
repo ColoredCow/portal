@@ -8,6 +8,11 @@ use Modules\HR\Http\Requests\UniversityAliasRequest;
 
 class UniversityAliasController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_universities.update');
+    }
+
     public function store(UniversityAliasRequest $request)
     {
         $validated = $request->validated();

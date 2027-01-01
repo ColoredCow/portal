@@ -28,7 +28,6 @@ import UserDashboardWishlistBooks from "./components/Dashboard/UserDashboardWish
 import UserDashboardProjects from "./components/Dashboard/UserDashboardProjects.vue";
 import UserDashboardLibrary from "./components/Dashboard/UserDashboardLibrary.vue";
 import EmployeeProfitabilityList from "./components/Dashboard/EmployeeProfitabilityList.vue";
-import UserDashboardInfrastructure from "./components/Dashboard/UserDashboardInfrastructure.vue";
 import UserDashboardInvoice from "./components/Dashboard/UserDashboardInvoice.vue";
 import JobApplicationComponent from "./components/HR/JobApplicationComponent.vue";
 
@@ -68,7 +67,6 @@ Vue.component("user-dashboard-wishlist-books", UserDashboardWishlistBooks);
 Vue.component("user-dashboard-projects", UserDashboardProjects);
 Vue.component("user-dashboard-library", UserDashboardLibrary);
 Vue.component("employee-profitability-list", EmployeeProfitabilityList);
-Vue.component("user-dashboard-infrastructure", UserDashboardInfrastructure);
 Vue.component("user-dashboard-invoice", UserDashboardInvoice);
 Vue.component("job-application-component", JobApplicationComponent);
 
@@ -522,11 +520,6 @@ $("#form_invoice").on("change", "#client_id", function() {
 	updateClientProjects(form, client_id);
 });
 
-$("#copy_weeklydose_service_url").tooltip({
-	trigger: "click",
-	placement: "bottom",
-});
-
 function updateClientProjects(form, client_id) {
 	$.ajax({
 		url: "/clients/" + client_id + "/get-projects",
@@ -774,6 +767,10 @@ if (document.getElementById("show_and_save_book")) {
 					if (Object.keys(this.book).length) {
 						this.showInfo = true;
 					}
+				}).catch((error) => {
+					this.buttons.disableSubmitButton = false;
+					let errors = error.response && error.response.data.errors;
+					alert(errors ? Object.values(errors).join("\n") : "Error:Please try again");
 				});
 			},
 

@@ -4,6 +4,7 @@ namespace Modules\Invoice\Services;
 
 use App\Models\Country;
 use App\Models\Setting;
+use App\Rules\UploadedFileType;
 use App\Services\PdfService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -263,14 +264,10 @@ class InvoiceService implements InvoiceServiceContract
         return Invoice::status('sent')->with(['client', 'project'])->get();
     }
 
-    public function saveInvoiceFile($invoice, $file, $fileName = null)
+    public function saveInvoiceFile($invoice, $file)
     {
         $folder = $this->getInvoiceFilePath($invoice);
-
-        if (! $fileName) {
-            $fileName = $file->getClientOriginalName();
-        }
-        $file = Storage::putFileAs($folder, $file, $fileName, ['visibility' => 'public']);
+        $file = Storage::putFileAs($folder, $file, UploadedFileType::storageName($file, UploadedFileType::PDF, 'invoice'));
         $invoice->update(['file_path' => $file]);
     }
 

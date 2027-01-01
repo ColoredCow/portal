@@ -12,6 +12,7 @@ class CodeTrekController extends Controller
 
     public function __construct(ReportDataService $service)
     {
+        $this->middleware('can:codetrek.view');
         $this->service = $service;
     }
 

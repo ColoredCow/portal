@@ -20,6 +20,7 @@ class RolesController extends ModuleBaseController
 
     public function __construct(RoleService $service)
     {
+        $this->middleware('can:user_management.view')->only(['getAllRoles']);
         $this->authorizeResource(Role::class);
         $this->service = $service;
     }

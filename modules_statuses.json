@@ -1,7 +1,6 @@
 {
     "ModuleChecklist": true,
     "User": true,
-    "Infrastructure": true,
     "Project": true,
     "Client": true,
     "Prospect": true,

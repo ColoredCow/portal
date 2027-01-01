@@ -19,7 +19,13 @@ Route::get('/', function () {
     return redirect('login');
 });
 
-Auth::routes();
+// People sign in with Google. The email and password pages are for local development only.
+$hasPasswordPages = app()->environment('local');
+Auth::routes(['login' => false, 'register' => $hasPasswordPages, 'reset' => $hasPasswordPages]);
+Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
+if ($hasPasswordPages) {
+    Route::post('login', 'Auth\LoginController@login');
+}
 
 Route::get('home', 'HomeController@index')->name('home');
 
@@ -128,7 +134,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('knowledgecafe')->namespace('KnowledgeCafe')->group(function () {
-        Route::get('/', 'KnowledgeCafeController@index')->name('knowledgecafe');
         Route::prefix('library')->namespace('Library')->group(function () {
             Route::resource('books', 'BookController')
                 ->names([
@@ -163,8 +168,6 @@ Route::middleware('auth')->group(function () {
             Route::get('book-a-month', 'BookController@bookAMonthIndex')
             ->name('book.book-a-month.index');
         });
-        Route::resource('weeklydoses', 'WeeklyDoseController')->only(['index'])
-        ->names(['index' => 'weeklydoses']);
     });
 
     Route::resource('comments', 'CommentController')->only(['update', 'destroy']);

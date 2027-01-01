@@ -68,7 +68,7 @@ class HiringFilesTest extends TestCase
             ])->assertRedirect();
         }
 
-        $this->signIn();
+        $this->signInWithPermissions(['hr_recruitment_applications.view']);
         foreach (['asha', 'ravi'] as $name) {
             $application = Applicant::where('email', "{$name}@example.com")->first()->applications()->first();
             $response = $this->get($application->resume_link)->assertOk();
@@ -81,7 +81,7 @@ class HiringFilesTest extends TestCase
     {
         $application = $this->createJobApplication(['resume' => '/storage/resume/2022/05/Asha Resume..pdf']);
         $this->saveFile('resume/2022/05/Asha Resume..pdf', 'old resume');
-        $this->signIn();
+        $this->signInWithPermissions(['hr_recruitment_applications.view']);
 
         $response = $this->get($application->resume_link)->assertOk();
 
@@ -96,7 +96,7 @@ class HiringFilesTest extends TestCase
     {
         $application = $this->createJobApplication(['resume' => 'resume/2026/12/page.html']);
         $this->saveFile('resume/2026/12/page.html', '<script></script>');
-        $this->signIn();
+        $this->signInWithPermissions(['hr_recruitment_applications.view']);
 
         $response = $this->get($application->resume_link)->assertOk();
 
@@ -108,7 +108,7 @@ class HiringFilesTest extends TestCase
     public function test_a_resume_on_another_website_keeps_its_own_link()
     {
         $application = $this->createJobApplication(['resume' => 'https://example.com/storage/resume/asha.pdf']);
-        $this->signIn();
+        $this->signInWithPermissions(['hr_recruitment_applications.view']);
 
         $this->assertSame('https://example.com/storage/resume/asha.pdf', $application->resume_link);
         $this->get($this->resumePage($application))->assertNotFound();
@@ -117,7 +117,7 @@ class HiringFilesTest extends TestCase
     public function test_only_files_in_the_resume_folder_open_as_a_resume()
     {
         $this->saveFile('private.pdf', 'something else');
-        $this->signIn();
+        $this->signInWithPermissions(['hr_recruitment_applications.view']);
 
         foreach (['/storage/resume/../private.pdf', 'private.pdf', 'resume/2026/12/missing.pdf', ''] as $resume) {
             $application = $this->createJobApplication(['resume' => $resume]);
@@ -139,7 +139,7 @@ class HiringFilesTest extends TestCase
     {
         $application = $this->createJobApplication(['resume' => '/storage/resume/2022/05/asha.pdf']);
         ApplicationMeta::create(['hr_application_id' => $application->id, 'key' => 'reasons_for_desired_resume', 'value' => 'Clear']);
-        $this->signIn();
+        $this->signInWithPermissions(['hr_recruitment_applications.view']);
 
         $this->get(route('desired.resume', ['engineer', $application->hr_job_id]))
             ->assertOk()
@@ -172,8 +172,8 @@ class HiringFilesTest extends TestCase
     {
         Setting::updateOrCreate(['module' => 'hr', 'setting_key' => 'offer_letter_template'], ['setting_value' => 'Welcome']);
         $application = $this->createJobApplication([]);
-        Role::firstOrCreate(['name' => 'hr-manager']);
-        $this->signIn('hr-manager');
+        $this->signInWithPermissions(['hr_recruitment_applications.update']);
+        auth()->user()->assignRole(Role::firstOrCreate(['name' => 'hr-manager']));
 
         $this->get("/hr/recruitment/{$application->id}/save-offer-letter")->assertOk();
 

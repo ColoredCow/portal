@@ -19,6 +19,8 @@ class UserReportController extends Controller
 
     public function getFteData(Request $request, $userId)
     {
+        abort_unless($userId == auth()->id() || auth()->user()->can('hr_employees.view'), 403);
+
         $type = $request->type;
         $user = User::withTrashed()->find($userId);
 

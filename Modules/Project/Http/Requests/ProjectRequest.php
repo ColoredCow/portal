@@ -4,6 +4,7 @@ namespace Modules\Project\Http\Requests;
 
 use App\Rules\TeamMemberDesignationRule;
 use App\Rules\TeamMemberRule;
+use App\Rules\UploadedFileType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ProjectRequest extends FormRequest
@@ -40,7 +41,6 @@ class ProjectRequest extends FormRequest
                     'project_type' => 'required|string|in:monthly-billing,fixed-budget,non-billable',
                     'total_estimated_hours' => 'nullable|numeric|between:0,9999.99',
                     'monthly_estimated_hours' => 'nullable|numeric|between:0,9999.99',
-                    'contract_file' => 'nullable|mimes:pdf',
                     'billing_level' => 'required|string|in:client,project',
                     'start_date' => 'nullable|date',
                     'end_date' => 'nullable|date',
@@ -60,7 +60,6 @@ class ProjectRequest extends FormRequest
                     'project_type' => 'required|string|in:monthly-billing,fixed-budget,non-billable',
                     'total_estimated_hours' => 'nullable|numeric|between:0,9999.99',
                     'monthly_estimated_hours' => 'nullable|numeric|between:0,9999.99',
-                    'contract_file' => 'nullable|mimes:pdf',
                     'billing_level' => 'required|string|in:client,project',
                     'start_date' => 'nullable|date',
                     'end_date' => 'nullable|date',
@@ -88,7 +87,18 @@ class ProjectRequest extends FormRequest
                 }
         }
 
-        return $rules;
+        // These apply to every section, so a file is never saved without a check.
+        return $rules + [
+            'contract_file' => ['nullable', 'file', new UploadedFileType(UploadedFileType::PDF), 'max:10240'],
+            'invoiceTerms.*.delivery_report' => ['nullable', 'file', new UploadedFileType(UploadedFileType::DOCUMENTS), 'max:10240'],
+        ];
+    }
+
+    public function attributes()
+    {
+        return [
+            'invoiceTerms.*.delivery_report' => 'delivery report',
+        ];
     }
 
     /**

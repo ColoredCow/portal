@@ -2,6 +2,7 @@
 
 namespace Modules\HR\Services;
 
+use App\Rules\UploadedFileType;
 use Modules\HR\Entities\ApplicantMeta;
 use Modules\HR\Http\Requests\ApplicantMetaRequest;
 
@@ -41,7 +42,9 @@ class ApplicantService
         foreach ($uploadConfigs as $key=>$label) {
             if ($request->file($key)) {
                 $file = $request->file($key);
-                $fileName = $key . $request->get('hr_applicant_id') . '.' . $file->extension();
+                $extension = UploadedFileType::extension($file, UploadedFileType::SCANS);
+                abort_unless((bool) $extension, 422, 'This type of file is not allowed.');
+                $fileName = $key . (int) $request->get('hr_applicant_id') . '.' . $extension;
                 $file->move(storage_path(self::DOCUMENTS_FOLDER), $fileName);
                 ApplicantMeta::updateOrInsert(
                     [

@@ -7,6 +7,13 @@ use Modules\Client\Http\Requests\CountryRequest;
 
 class CountryController extends ModuleBaseController
 {
+    public function __construct()
+    {
+        $this->middleware('can:view,App\Models\Setting')->only(['index']);
+        $this->middleware('can:clients.view')->only(['store']);
+        $this->middleware('can:update,App\Models\Setting')->only(['edit', 'destroy']);
+    }
+
     public function store(CountryRequest $request)
     {
         $validated = $request->validated();

@@ -22,5 +22,4 @@ Route::prefix('knowledgecafe')->namespace('KnowledgeCafe')->group(function () {
         Route::get('book/getList', 'BookController@getBookList');
         Route::get('book/getCount', 'BookController@getBooksCount');
     });
-    Route::resource('weeklydoses', 'WeeklyDoseController')->only(['store']);
 });

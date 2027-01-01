@@ -16,6 +16,7 @@ class ClientRevenueReportController extends Controller
 
     public function __construct(ClientRevenueReportService $service)
     {
+        $this->middleware('permission:finance_reports.view|finance_invoices.view');
         $this->service = $service;
     }
 

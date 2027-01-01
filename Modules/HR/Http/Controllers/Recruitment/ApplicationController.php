@@ -6,6 +6,7 @@ use App\Helpers\FileHelper;
 use App\Models\Setting;
 use App\Models\Tag;
 use App\Services\PdfService;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
@@ -29,17 +30,28 @@ use Modules\User\Entities\User;
 
 abstract class ApplicationController extends Controller
 {
+    use AuthorizesRequests;
+
     protected $service;
 
     public function __construct(ApplicationService $service)
     {
+        $module = $this->getApplicationType() == 'volunteer' ? 'hr_volunteers_applications' : 'hr_recruitment_applications';
+        $this->middleware("can:{$module}.view")->only(['index', 'interviewsIndex']);
+        $this->middleware('can:view,application')->only(['viewResume']);
+        $this->middleware('can:update,application')->only([
+            'getOfferLetter', 'saveOfferLetter', 'sendApplicationMail', 'applicationHandoverRequest', 'acceptHandoverRequest',
+        ]);
+        $this->middleware('permission:hr_recruitment_applications.update|hr_volunteers_applications.update')
+            ->only(['update', 'generateTeamInteractionEmail', 'generateOnHoldEmail']);
         $this->service = $service;
     }
     abstract public function getApplicationType();
 
     public function markInterviewFinished(Request $request)
     {
-        $ApplicationRound = ApplicationRound::find($request->documentId);
+        $ApplicationRound = ApplicationRound::findOrFail($request->documentId);
+        $this->authorize('update', $ApplicationRound);
         $this->service->markInterviewFinished($ApplicationRound);
 
         return response()->json([
@@ -200,6 +212,7 @@ abstract class ApplicationController extends Controller
     {
         //TODO: We need to refactor the edit code and write it in the service
         $application = Application::findOrFail($id);
+        $this->authorize('view', $application);
 
         if ($application->latestApplicationRound->hr_round_id == 1) {
             $application->latestApplicationRound->scheduled_date = today()->toDateString();
@@ -302,6 +315,7 @@ abstract class ApplicationController extends Controller
     {
         $validated = $request->validated();
         $application = Application::findOrFail($id);
+        $this->authorize('update', $application);
         $application->load('applicant');
 
         switch ($validated['action']) {

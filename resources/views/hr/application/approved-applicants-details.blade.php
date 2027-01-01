@@ -7,6 +7,7 @@
 <form action="{{route('hr.applicant.store-approved-applicants-details')}}" enctype="multipart/form-data" method="POST">
     @csrf
     <div class="container col-sm-6">
+        @include('status', ['errors' => $errors->all()])
         <div class="card">
             <div class="card-body">
                 <div class="row ml-6">

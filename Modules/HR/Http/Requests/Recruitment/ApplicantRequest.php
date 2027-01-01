@@ -2,7 +2,10 @@
 
 namespace Modules\HR\Http\Requests\Recruitment;
 
+use App\Rules\UploadedFileType;
+use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\ValidationException;
 
 class ApplicantRequest extends FormRequest
 {
@@ -40,7 +43,7 @@ class ApplicantRequest extends FormRequest
                 'course' => 'nullable|string',
                 'linkedin' => 'nullable|string',
                 'resume' => 'nullable|url',
-                'resume_file' => 'nullable|file',
+                'resume_file' => ['nullable', 'file', new UploadedFileType(UploadedFileType::DOCUMENTS), 'max:5120'],
                 'form_data' => 'nullable|array',
             ];
         }
@@ -54,5 +57,20 @@ class ApplicantRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * Other websites call the API. Tell them what is wrong instead of redirecting them to a page.
+     */
+    protected function failedValidation(Validator $validator)
+    {
+        if ($this->is('api/*')) {
+            throw new ValidationException($validator, response()->json([
+                'message' => 'The given data was invalid.',
+                'errors' => $validator->errors(),
+            ], 422));
+        }
+
+        parent::failedValidation($validator);
     }
 }

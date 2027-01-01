@@ -16,8 +16,10 @@
                 <h4 class="mb-0">Prospects</h4>
             </div>
             <div class="d-flex align-items-center">
-                <a href="{{ route('prospect.create') }}" class="btn btn-success text-white"><i class="fa fa-plus"></i>
-                    {{ __('Add prospect') }}</a>
+                @can('prospect.create')
+                    <a href="{{ route('prospect.create') }}" class="btn btn-success text-white"><i class="fa fa-plus"></i>
+                        {{ __('Add prospect') }}</a>
+                @endcan
             </div>
         </div>
         <div class='d-md-none mb-2'>

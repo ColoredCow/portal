@@ -10,6 +10,13 @@ use App\Models\Finance\Payment;
 
 class PaymentController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:finance_invoices.view')->only(['index']);
+        $this->middleware('can:finance_invoices.create')->only(['create', 'store']);
+        $this->middleware('can:finance_invoices.update')->only(['edit', 'update']);
+    }
+
     /**
      * Display a listing of the resource.
      *

@@ -18,6 +18,7 @@ class SalaryController extends Controller
     use AuthorizesRequests;
     public function __construct()
     {
+        $this->middleware('permission:employee_salary.create|employee_salary.update')->only(['storeOrUpdateSalary', 'storeOrUpdateContractorSalary', 'generateAppraisalLetter']);
         $this->authorizeResource(EmployeeSalary::class);
     }
     /**
