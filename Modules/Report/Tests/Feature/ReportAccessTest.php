@@ -5,6 +5,8 @@ namespace Modules\Report\Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Modules\Report\Entities\Report;
+use Modules\User\Entities\User;
 use Tests\TestCase;
 
 class ReportAccessTest extends TestCase
@@ -49,10 +51,30 @@ class ReportAccessTest extends TestCase
         }
     }
 
-    public function test_reports_open_after_a_sign_in()
+    public function test_reports_open_with_the_report_permission()
     {
-        $this->signIn();
+        $this->signInWithPermissions(['report.view']);
 
         $this->get('/report')->assertOk();
+    }
+
+    public function test_only_people_who_can_edit_reports_see_the_delete_button()
+    {
+        Report::create(['name' => 'Team report', 'type' => 'sales_and_marketing', 'description' => 'Test', 'url' => 'https://example.com']);
+
+        $this->signInWithPermissions(['report.view'])->get('/report')->assertSee('Team report')->assertDontSee('/report/delete/');
+        $this->signInWithPermissions(['report.view', 'report.edit'])->get('/report')->assertSee('/report/delete/');
+    }
+
+    public function test_people_see_their_own_effort_and_hr_sees_everyone()
+    {
+        $colleague = User::factory()->create();
+
+        $this->signIn();
+        $this->get('/report/get-fte-report/' . auth()->id() . '?type=')->assertOk();
+        $this->get("/report/get-fte-report/{$colleague->id}?type=")->assertForbidden();
+
+        $this->signInWithPermissions(['hr_employees.view']);
+        $this->get("/report/get-fte-report/{$colleague->id}?type=")->assertOk();
     }
 }

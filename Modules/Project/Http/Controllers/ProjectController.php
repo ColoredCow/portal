@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Modules\Client\Entities\Client;
 use Modules\EffortTracking\Services\EffortTrackingService;
 use Modules\HR\Entities\HrJobDomain;
@@ -29,6 +30,7 @@ class ProjectController extends Controller
 
     public function __construct(ProjectServiceContract $service, ProjectService $projectService)
     {
+        $this->middleware('can:projects.view')->only(['projectFTEExport', 'projectResource']);
         $this->authorizeResource(Project::class);
         $this->service = $service;
         $this->projectService = $projectService;
@@ -245,17 +247,29 @@ class ProjectController extends Controller
 
     public function manageStage(Request $request)
     {
+        $this->authorize('manageStages', Project::findOrFail($request->project_id));
+
+        $stageOfProject = Rule::exists('project_new_stages', 'id')->where('project_id', $request->project_id);
+        // Laravel drops the fields of a stage that have no rule here, so list each one.
         $validatedData = $request->validate([
             'project_id' => 'required|integer|exists:projects,id',
             'newStages' => 'nullable|array',
             'newStages.*.stage_name' => 'required|string',
             'newStages.*.comments' => 'nullable|string',
             'newStages.*.status' => 'nullable|string',
+            'newStages.*.start_date' => 'nullable|date',
+            'newStages.*.end_date' => 'nullable|date',
             'newStages.*.expected_end_date' => 'required|date',
             'deletedStages' => 'nullable|array',
-            'deletedStages.*' => 'required|integer|exists:project_new_stages,id',
+            'deletedStages.*' => ['required', 'integer', $stageOfProject],
             'updatedStages' => 'nullable|array',
-            'updatedStages.*.id' => 'required|integer|exists:project_new_stages,id',
+            'updatedStages.*.id' => ['required', 'integer', $stageOfProject],
+            'updatedStages.*.stage_name' => 'required|string',
+            'updatedStages.*.comments' => 'nullable|string',
+            'updatedStages.*.status' => 'nullable|string',
+            'updatedStages.*.start_date' => 'nullable|date',
+            'updatedStages.*.end_date' => 'nullable|date',
+            'updatedStages.*.expected_end_date' => 'nullable|date',
         ]);
 
         if (empty($validatedData['deletedStages']) && empty($validatedData['newStages']) && empty($validatedData['updatedStages'])) {

@@ -59,7 +59,7 @@
             <div class="form-group col-md-5">
                 <label for="contract_file"> {{ __('Upload Contract File') }}</label>
                 <div class="custom-file">
-                    <input type="file" id="contract_file" name="contract_file" class="custom-file-input">
+                    <input type="file" id="contract_file" accept=".pdf" name="contract_file" class="custom-file-input">
                     <label for="contract_file" class="custom-file-label">Choose file</label>
                 </div>
             </div>

@@ -7,6 +7,11 @@ use Illuminate\Routing\Controller;
 
 class SalesAutomationController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:sales_automation.view');
+    }
+
     /**
      * Display a listing of the resource.
      *

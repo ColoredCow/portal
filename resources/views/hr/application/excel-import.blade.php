@@ -25,7 +25,7 @@
                         <label for="excel_file" class="field-required">Upload File</label>
                         <div class="d-flex">
                             <div class="custom-file mb-3">
-                                <input type="file" id="excel_file" name="excel_file" class="custom-file-input"
+                                <input type="file" id="excel_file" name="excel_file" accept=".xlsx,.xls,.csv" class="custom-file-input"
                                     required="required">
                                 <label for="resume" class="custom-file-label">Select excel file</label>
                             </div>

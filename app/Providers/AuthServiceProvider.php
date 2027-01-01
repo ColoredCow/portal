@@ -16,13 +16,12 @@ class AuthServiceProvider extends ServiceProvider
         'App\Models\Client' => 'App\Policies\ClientPolicy',
         'App\Models\Finance\Invoice' => 'App\Policies\Finance\InvoicePolicy',
         'App\Models\Project' => 'App\Policies\ProjectPolicy',
-        'App\Models\KnowledgeCafe\WeeklyDose' => 'App\Policies\KnowledgeCafe\WeeklyDosePolicy',
         'App\Models\KnowledgeCafe\Library\Book' => 'App\Policies\KnowledgeCafe\Library\BookPolicy',
         'App\Models\KnowledgeCafe\Library\BookCategory' => 'App\Policies\KnowledgeCafe\Library\BookCategoryPolicy',
+        'App\Models\Comment' => 'App\Policies\CommentPolicy',
         'App\Models\Setting' => 'App\Policies\SettingPolicy',
         'App\Http\Controllers\Finance\ReportsController' => 'App\Policies\Finance\ReportPolicy',
         'App\Http\Controllers\UserController' => 'App\Policies\UserPolicy',
-        'Modules\Infrastructure\Http\Controllers\InfrastructureController' =>'App\Policies\Infrastructure\BillingsPolicy',
     ];
 
     /**

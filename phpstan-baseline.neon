@@ -441,12 +441,6 @@ parameters:
 		-
 			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
 			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 2
-			path: Modules/Infrastructure/Config/config.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
 			count: 34
 			path: Modules/Invoice/Config/config.php
 
@@ -561,12 +555,6 @@ parameters:
 		-
 			message: '#^Relation ''teamMembers'' is not found in Modules\\Project\\Entities\\Project model\.$#'
 			identifier: larastan.relationExistence
-			count: 1
-			path: Modules/Project/Services/ProjectService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between float\|null and 0 will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: Modules/Project/Services/ProjectService.php
 

@@ -68,7 +68,7 @@ class UploadToGDrive extends Command
             $financialYear = $this->getFinancialYear($invoice->sent_on);
             $fileLocalPath = storage_path('app/' . $invoice->file_path);
             $isIndianInvoice = substr($invoice->invoice_number, 0, 2) == 'IN';
-            $googleDriveLink = $this->uploadFileToGoogleDrive($fileLocalPath, $monthFolderName, $financialYear, $isIndianInvoice);
+            $googleDriveLink = $this->uploadFileToGoogleDrive($fileLocalPath, $invoice->file_name, $monthFolderName, $financialYear, $isIndianInvoice);
 
             // Update the google_drive_link column of the invoice
             $invoice->google_drive_link = $googleDriveLink;
@@ -79,7 +79,7 @@ class UploadToGDrive extends Command
         }
     }
 
-    private function uploadFileToGoogleDrive($filePath, $monthFolderName, $financialYearFolderName, $isIndianInvoice)
+    private function uploadFileToGoogleDrive($filePath, $fileName, $monthFolderName, $financialYearFolderName, $isIndianInvoice)
     {
         $googleDriveParentFolderId = config('invoice.invoice-google-drive-folder-id');
 
@@ -94,7 +94,6 @@ class UploadToGDrive extends Command
         $financialYearFolderId = $this->getOrCreateFolder($service, $financialYearFolderName, $invoiceCountryFolderId);
         $monthFolderId = $this->getOrCreateFolder($service, $monthFolderName, $financialYearFolderId);
         $content = file_get_contents($filePath);
-        $fileName = basename($filePath);
         $fileMetadata = new DriveFile([
             'name' => $fileName,
             'parents' => [$monthFolderId],

@@ -48,12 +48,6 @@
         </div>
         @endif
 
-        @if(Module::checkStatus('Infrastructure') && auth()->user()->can('infrastructure.billings.view'))
-        <div class=" mb-4 pr-5 min-w-389">
-            <user-dashboard-infrastructure />
-        </div>
-        @endif
-
     </div>
 </div>
 @includeWhen($book, 'knowledgecafe.library.books.show_nudge_modal')

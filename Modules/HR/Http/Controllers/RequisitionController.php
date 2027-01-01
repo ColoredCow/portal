@@ -21,6 +21,8 @@ class RequisitionController extends Controller
 
     public function __construct(RequisitionService $service)
     {
+        $this->middleware('can:hr_job_requisition.view')->only(['showCompletedRequisition']);
+        $this->middleware('can:hr_job_requisition.update')->only(['storeBatchDetails', 'storePending', 'storecompleted']);
         $this->authorizeResource(JobRequisition::class);
         $this->service = $service;
     }

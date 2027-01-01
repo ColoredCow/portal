@@ -2,6 +2,7 @@
 
 namespace Modules\HR\Http\Controllers;
 
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
@@ -17,6 +18,16 @@ use Modules\HR\Http\Requests\ManageEvaluationRequest;
 
 class EvaluationController extends Controller
 {
+    use AuthorizesRequests;
+
+    public function __construct()
+    {
+        $this->middleware('can:hr_recruitment_applications.view')->only(['index', 'segmentParameters']);
+        $this->middleware('can:hr_recruitment_applications.create')->only(['createSegment', 'createSegmentParameter']);
+        $this->middleware('can:hr_recruitment_applications.update')->only(['updateSegment', 'updateSegmentParameter', 'updateSegmentParameterParent']);
+        $this->middleware('can:hr_recruitment_applications.delete')->only(['deleteSegment']);
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -161,7 +172,8 @@ class EvaluationController extends Controller
 
     public function show($applicationRoundId)
     {
-        $applicationRound = ApplicationRound::find($applicationRoundId)->load('application.applicant');
+        $applicationRound = ApplicationRound::findOrFail($applicationRoundId)->load('application.applicant');
+        $this->authorize('view', $applicationRound);
         $application_Round_Review = $applicationRound->applicationRoundReviews->where('review_key', 'feedback')->first();
         $segmentList = [];
 
@@ -184,7 +196,8 @@ class EvaluationController extends Controller
     public function update($applicationRoundId)
     {
         $request = request()->all();
-        $applicationRound = ApplicationRound::find($applicationRoundId);
+        $applicationRound = ApplicationRound::findOrFail($applicationRoundId);
+        $this->authorize('update', $applicationRound);
 
         ApplicationRoundReview::updateorinsert(
             [

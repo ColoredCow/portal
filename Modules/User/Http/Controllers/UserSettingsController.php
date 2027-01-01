@@ -8,6 +8,11 @@ use Modules\User\Entities\User;
 
 class UserSettingsController extends ModuleBaseController
 {
+    public function __construct()
+    {
+        $this->middleware('can:user_management.update')->only(['addStaffType']);
+    }
+
     public function index()
     {
         return view('user::user-settings.index');

@@ -13,6 +13,12 @@ class GoogleOAuthLoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['constants.gsuite.client-hd' => 'coloredcow.in']);
+    }
+
     #[Test]
     public function it_redirects_to_google_when_initiating_oauth()
     {
@@ -77,6 +83,7 @@ class GoogleOAuthLoginTest extends TestCase
             'email' => 'test@coloredcow.in',
             'avatar' => null,
             'avatar_original' => null,
+            'user' => ['hd' => 'coloredcow.in', 'email_verified' => true],
         ], $attrs);
 
         $provider = \Mockery::mock(\Laravel\Socialite\Contracts\Provider::class);

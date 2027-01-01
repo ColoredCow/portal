@@ -16,6 +16,10 @@ class EmployeeLoanController extends Controller
 
     public function __construct()
     {
+        $this->middleware('can:employee_loan.view')->only(['index']);
+        $this->middleware('can:employee_loan.create')->only(['create', 'store']);
+        $this->middleware('can:employee_loan.update')->only(['edit', 'update']);
+        $this->middleware('can:employee_loan.delete')->only(['destroy']);
         $this->service = new EmployeeLoanService();
     }
 

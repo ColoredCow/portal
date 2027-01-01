@@ -374,19 +374,19 @@
                     switch (bank) {
                         case bank_message_patterns.axis.key:
                                 this.conversionRate = (conversionRate / this.amountPaid).toFixed(2);
-                                this.conversionRateDiff = this.getConversionRateDiff()
+                                this.setConversionRateDiff()
                             break;
         
                         default:
                                 this.conversionRate = conversionRate;
-                                this.conversionRateDiff = this.getConversionRateDiff()
+                                this.setConversionRateDiff()
                             break;
                     }
                 },
 
-                getConversionRateDiff() {
-                    // With no rate for today there is nothing to compare with, so the user fills in this field.
-                    return this.rate === null ? '' : Math.abs(this.rate - this.conversionRate).toFixed(2)
+                setConversionRateDiff() {
+                    // With no rate for today there is nothing to compare, so staff fill in the difference.
+                    this.conversionRateDiff = this.rate ? Math.abs(this.rate - this.conversionRate).toFixed(2) : '';
                 },
 
                 updatePaymentAmountDetails(filtered_number_list, bank) {
@@ -480,8 +480,8 @@
 
 
             mounted() {
-                const rate = this.calculateExchangeRate()['value'];
-                this.rate = Number.isFinite(rate) ? rate.toFixed(2) : null;
+                let rate = this.calculateExchangeRate()['value'];
+                this.rate = rate ? rate.toFixed(2) : '';
                 this.url = this.calculateExchangeRate()['url'];
             },
 
