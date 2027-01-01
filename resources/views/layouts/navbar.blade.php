@@ -129,22 +129,6 @@
             </li>
         @endif
 
-        @can('infrastructure.billings.view')
-            <li class="nav-item dropdown">
-                <a id="navbarDropdown_sales" class="nav-link dropdown-toggle" href="#" role="button"
-                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>Infrastructure<span
-                        class="caret"></span>
-                </a>
-                <div class="dropdown-menu" aria-labelledby="navbarDropdown_sales">
-                    @can('infrastructure.ec2-instances.view')
-                        <a class="dropdown-item" href="{{ route('infrastructure.ec2-instances.index') }}">EC2 Instances</a>
-                    @endcan
-                    @can('infrastructure.backups.view')
-                        <a class="dropdown-item" href="{{ route('infrastructure.s3-buckets.index') }}">Backups</a>
-                    @endcan
-                </div>
-            </li>
-        @endcan
         @can('codetrek.view')
             <li class="nav-item">
                 <a class="nav-item nav-link" href="{{ route('codetrek.index') }}">CodeTrek</a>
