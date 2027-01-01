@@ -3,6 +3,7 @@
 namespace Modules\HR\Entities;
 
 use App\Helpers\ContentHelper;
+use App\Rules\UploadedFileType;
 use App\Traits\HasTags;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -615,7 +616,7 @@ class Application extends Model
     public static function saveResumeFile($file)
     {
         // Each file gets its own name, so two applicants who both send "resume.pdf" keep their own.
-        return Storage::disk('local')->putFile(self::RESUME_FOLDER . '/' . date('Y') . '/' . date('m'), $file);
+        return Storage::disk('local')->putFileAs(self::RESUME_FOLDER . '/' . date('Y') . '/' . date('m'), $file, UploadedFileType::storageName($file, UploadedFileType::DOCUMENTS));
     }
 
     public function getResumeLinkAttribute()

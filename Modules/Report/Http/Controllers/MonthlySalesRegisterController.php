@@ -12,6 +12,7 @@ class MonthlySalesRegisterController extends Controller
 
     public function __construct(MonthlSalesRegisterService $service)
     {
+        $this->middleware('permission:finance_reports.view|finance_invoices.view');
         $this->service = $service;
     }
 

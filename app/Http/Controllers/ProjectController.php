@@ -12,6 +12,7 @@ class ProjectController extends Controller
 {
     public function __construct()
     {
+        $this->middleware('can:projects.update')->only(['addEmployee', 'removeEmployee']);
         $this->authorizeResource(Project::class);
     }
 

@@ -14,6 +14,10 @@ class SalesCharacteristicController extends Controller
 
     public function __construct(SalesCharacteristicService $service)
     {
+        $this->middleware('can:sales_automation.view')->only(['index']);
+        $this->middleware('can:sales_automation.create')->only(['create', 'store']);
+        $this->middleware('can:sales_automation.update')->only(['edit', 'update']);
+        $this->middleware('can:sales_automation.delete')->only(['destroy']);
         $this->service = $service;
     }
 

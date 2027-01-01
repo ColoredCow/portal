@@ -26,6 +26,8 @@ class JobController extends Controller
         $this->authorizeResource(Job::class, null, [
             'except' => ['store', 'edit', 'update'],
         ]);
+        $this->middleware('can:hr_recruitment_jobs.create')->only(['storeJobdomain']);
+        $this->middleware('can:hr_recruitment_applications.view')->only(['showTable']);
     }
 
     /**
@@ -154,6 +156,7 @@ class JobController extends Controller
     public function storeResponse(HttpRequest $request)
     {
         $application = Application::findOrFail($request->id);
+        $this->authorize('update', $application);
         $application->update(['is_desired_resume' => true]);
 
         ApplicationMeta::updateOrCreate(
@@ -168,6 +171,7 @@ class JobController extends Controller
     public function editDesiredResumeReasons(HttpRequest $request, $id, $hrJobId)
     {
         $application = Application::findOrFail($id);
+        $this->authorize('update', $application);
         $application->update(['is_desired_resume' => true]);
         ApplicationMeta::where(
             'hr_application_id',
@@ -185,8 +189,9 @@ class JobController extends Controller
 
     public function unflagDesiredResume($id, $hrJobId)
     {
-        Application::findOrFail($id)
-            ->update(['is_desired_resume' => false]);
+        $application = Application::findOrFail($id);
+        $this->authorize('update', $application);
+        $application->update(['is_desired_resume' => false]);
         ApplicationMeta::where('hr_application_id', '=', $id)
             ->where('key', '=', 'reasons_for_desired_resume')
             ->delete();

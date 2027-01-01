@@ -30,6 +30,11 @@ class ProjectPolicy
         return $user->hasPermissionTo('projects.update') || $project->client->key_account_manager_id === $user->id;
     }
 
+    public function manageStages(User $user, Project $project)
+    {
+        return $this->update($user, $project) || $project->getTeamMembers->contains('team_member_id', $user->id);
+    }
+
     public function delete(User $user)
     {
         return $user->hasPermissionTo('projects.delete');

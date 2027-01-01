@@ -9,6 +9,12 @@ use App\Models\Setting;
 
 class SettingController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:finance_invoices_settings.view')->only(['invoiceTemplates']);
+        $this->middleware('can:finance_invoices_settings.update')->only(['updateInvoiceTemplates']);
+    }
+
     public function index()
     {
         $this->authorize('view', Setting::class);

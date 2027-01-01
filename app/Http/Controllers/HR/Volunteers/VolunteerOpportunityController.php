@@ -8,6 +8,13 @@ use Modules\HR\Http\Controllers\Recruitment\JobController;
 
 class VolunteerOpportunityController extends JobController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->middleware('can:create,Modules\HR\Entities\Job')->only(['store']);
+        $this->middleware('can:update,opportunity')->only(['edit', 'update']);
+    }
+
     public function getOpportunityType()
     {
         return 'volunteer';

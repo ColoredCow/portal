@@ -14,6 +14,11 @@ use Modules\HR\Entities\Round;
 
 class ReportsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_recruitment_reports.view');
+    }
+
     /**
      * Display the employee reports.
      *

@@ -6,6 +6,11 @@ use Illuminate\Routing\Controller;
 
 class CampaignsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_recruitment_campaigns.view');
+    }
+
     /**
      * Display the employee reports.
      *

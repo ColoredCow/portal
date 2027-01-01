@@ -458,9 +458,7 @@ Before you start following the guidelines, make sure to go through the [prerequi
 
     <img src="https://github.com/ColoredCow/portal/assets/112390100/50b338cc-ed8c-498b-b8ea-e002f451d187" width="200">
 
-    4. Select Currency Data API.
-
-       <img src="https://github.com/ColoredCow/portal/assets/112390100/6d5d3318-ab0c-4c52-8cba-37725798bfa8" width="200">
+    4. Select Exchange Rate API. It replaced Currency Data API.
 
     5. Select the Free plan.
 
@@ -468,6 +466,9 @@ Before you start following the guidelines, make sure to go through the [prerequi
 
     6. Copy your API key and paste it in the `.env` file.
        `CURRENCYLAYER_API_KEY=your api key`
+
+       Also set a dollar rate in rupees. The portal uses it when the lookup fails and it has no earlier rate.
+       `DEFAULT_RATE_USDINR=84.50`
 
     7. Run the command `php artisan config:cache`
 
