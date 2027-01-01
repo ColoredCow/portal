@@ -8,6 +8,11 @@ use Modules\HR\Http\Requests\UniversityContactRequest;
 
 class UniversityContactController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_universities.update');
+    }
+
     public function store(UniversityContactRequest $request)
     {
         $contact = UniversityContact::create([

@@ -9,6 +9,14 @@ use Modules\HR\Http\Requests\TagRequest;
 
 class TagsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_settings.view')->only(['index']);
+        $this->middleware('can:hr_settings.create')->only(['store']);
+        $this->middleware('can:hr_settings.update')->only(['edit', 'update']);
+        $this->middleware('can:hr_settings.delete')->only(['destroy']);
+    }
+
     /**
      * Display a listing of the resource.
      */

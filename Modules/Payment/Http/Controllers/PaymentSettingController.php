@@ -9,6 +9,12 @@ use Modules\Payment\Entities\PaymentConfiguration;
 
 class PaymentSettingController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:finance_invoices_settings.view')->only(['index']);
+        $this->middleware('can:finance_invoices_settings.update')->only(['update']);
+    }
+
     /**
      * Display a listing of the resource.
      */

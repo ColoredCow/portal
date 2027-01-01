@@ -36,6 +36,8 @@ class ApplicantController extends Controller
         $this->authorizeResource(Applicant::class, null, [
             'except' => ['store', 'show', 'create'],
         ]);
+        $this->middleware('can:hr_recruitment_applications.create')->only(['create', 'importExcel']);
+        $this->middleware('permission:hr_recruitment_applications.update|hr_volunteers_applications.update')->only(['updateUniversity']);
     }
 
     /**
@@ -99,7 +101,8 @@ class ApplicantController extends Controller
 
     public function show($applicationId)
     {
-        $application = Application::find($applicationId);
+        $application = Application::findOrFail($applicationId);
+        $this->authorize('view', $application);
         $interviewers = User::interviewers()->orderBy('name')->get();
 
         return view('hr.application.details', ['application' => $application, 'applicant' => $application->applicant, 'applicationRound' => $application->applicationRounds, 'interviewers' => $interviewers, 'timeline' => $application->applicant->timeline(), 'applicationFormDetails' => $application->applicationMeta()->formData()->first()]);

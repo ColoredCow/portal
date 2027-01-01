@@ -10,6 +10,14 @@ use Modules\HR\Entities\Job;
 
 class ResourcesController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_recruitment_applications.view')->only(['index', 'show']);
+        $this->middleware('can:hr_recruitment_applications.create')->only(['store', 'create']);
+        $this->middleware('can:hr_recruitment_applications.update')->only(['update']);
+        $this->middleware('can:hr_recruitment_applications.delete')->only(['destroy']);
+    }
+
     public function index()
     {
         $jobs = Job::all();

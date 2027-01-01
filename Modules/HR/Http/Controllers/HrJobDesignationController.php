@@ -17,6 +17,7 @@ class HrJobDesignationController extends Controller
 
     public function __construct(HrJobDesignationService $service)
     {
+        $this->middleware('can:hr_job_designation.create')->only(['storeDesignation']);
         $this->authorizeResource(HrJobDesignation::class);
         $this->service = $service;
     }
