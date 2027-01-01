@@ -128,7 +128,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('knowledgecafe')->namespace('KnowledgeCafe')->group(function () {
-        Route::get('/', 'KnowledgeCafeController@index')->name('knowledgecafe');
         Route::prefix('library')->namespace('Library')->group(function () {
             Route::resource('books', 'BookController')
                 ->names([
@@ -163,8 +162,6 @@ Route::middleware('auth')->group(function () {
             Route::get('book-a-month', 'BookController@bookAMonthIndex')
             ->name('book.book-a-month.index');
         });
-        Route::resource('weeklydoses', 'WeeklyDoseController')->only(['index'])
-        ->names(['index' => 'weeklydoses']);
     });
 
     Route::resource('comments', 'CommentController')->only(['update', 'destroy']);

@@ -30,7 +30,6 @@ return [
     'modules' => [
         'hr',
         'finance',
-        'weeklydose',
     ],
     'countries' => [
         'india' => [

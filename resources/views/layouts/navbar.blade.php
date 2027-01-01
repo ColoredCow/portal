@@ -112,22 +112,17 @@
             </li>
         @endcan
 
-        @if (auth()->user()->canAny(['weeklydoses.view', 'library_books.view']))
+        @can('library_books.view')
             <li class="nav-item dropdown">
                 <a id="navbarDropdown_sales" class="nav-link dropdown-toggle" href="#" role="button"
                     data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" v-pre>KnowledgeCafe <span
                         class="caret"></span>
                 </a>
                 <div class="dropdown-menu" aria-labelledby="navbarDropdown_sales">
-                    @can('library_books.view')
-                        <a class="dropdown-item" href="{{ route('books.index') }}">Library</a>
-                    @endcan
-                    @can('weeklydoses.view')
-                        <a class="dropdown-item" href="{{ route('weeklydoses') }}">WeeklyDose</a>
-                    @endcan
+                    <a class="dropdown-item" href="{{ route('books.index') }}">Library</a>
                 </div>
             </li>
-        @endif
+        @endcan
 
         @can('infrastructure.billings.view')
             <li class="nav-item dropdown">

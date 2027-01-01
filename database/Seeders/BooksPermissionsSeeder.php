@@ -18,10 +18,6 @@ class BooksPermissionsSeeder extends Seeder
     {
         Artisan::call('permission:cache-reset');
 
-        $weeklyDosesPermissions = [
-            ['name' => 'weeklydoses.view'],
-        ];
-
         $libraryBooksPermissions = [
             ['name' => 'library_books.create'],
             ['name' => 'library_books.view'],
@@ -36,7 +32,7 @@ class BooksPermissionsSeeder extends Seeder
             ['name' => 'library_book_category.delete'],
         ];
 
-        $allKnowledgeCafePermissions = array_merge($weeklyDosesPermissions, $libraryBooksPermissions, $libraryBookCategoriesPermissions);
+        $allKnowledgeCafePermissions = array_merge($libraryBooksPermissions, $libraryBookCategoriesPermissions);
 
         foreach ($allKnowledgeCafePermissions as $permission) {
             Permission::updateOrCreate($permission);
