@@ -29,10 +29,10 @@ class CodeTrekApplicant extends Model
     {
         $internshipStartDate = Carbon::parse($this->internship_start_date);
         if ($this->status == 'completed' && $internshipStartDate !== null) {
-            return $internshipStartDate->diffInDays($this->start_date);
+            return (int) $internshipStartDate->diffInDays($this->start_date, true);
         }
 
-        return now()->diffInDays($this->start_date);
+        return (int) now()->diffInDays($this->start_date, true);
     }
 
     public function mentor()
