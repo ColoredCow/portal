@@ -151,8 +151,8 @@ class RoutePermissionTest extends TestCase
     public function test_pages_of_one_record_refuse_a_person_without_a_role()
     {
         $this->createPermissions();
-        $client = Client::factory()->create();
         $person = User::factory()->create();
+        $client = Client::factory()->create(['key_account_manager_id' => $person->id]); // the account manager may open the client
         $employee = Employee::factory()->create(['user_id' => $person->id]);
         $role = Role::findOrCreate('book-manager');
         $this->signIn();

@@ -48,6 +48,16 @@ class ManageRolesTest extends TestCase
     }
 
     /** @test */
+    public function it_refuses_to_add_a_role_without_the_permission()
+    {
+        $this->signInWith(null);
+
+        $this->postJson('/user/add-roles', ['name' => 'helper', 'guard_name' => 'web', 'description' => 'Helper'])->assertForbidden();
+
+        $this->assertDatabaseMissing('roles', ['name' => 'helper']);
+    }
+
+    /** @test */
     public function it_deletes_a_role()
     {
         $this->signInWith('user_role_management.delete');
