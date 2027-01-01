@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator as ValidatorFacade;
+use Illuminate\Validation\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Client\Entities\Client;
 use Modules\Client\Entities\ClientContract;
@@ -490,10 +492,19 @@ class UploadedFilesTest extends TestCase
         Route::middleware('web')->post('/test-contract-logo/{id}', function (ProjectContractRequest $request, $id) {
             return app(ProjectContractService::class)->update($request, $id)->logo_img;
         });
+        // The form looks up the website address in DNS. Skip that, so the test does not need a network.
+        ValidatorFacade::resolver(function (...$arguments) {
+            return new class(...$arguments) extends Validator {
+                public function validateActiveUrl($attribute, $value)
+                {
+                    return true;
+                }
+            };
+        });
 
         return $this->from('/')->post("/test-contract-logo/{$meta->id}", [
             'client_id' => $client->id,
-            'website_url' => 'http://localhost',
+            'website_url' => 'https://example.com',
             'authority_name' => 'Asha',
             'contract_date_for_signing' => '2026-12-01',
             'contract_date_for_effective' => '2026-12-01',
