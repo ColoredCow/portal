@@ -83,6 +83,19 @@ class ApplicationAccessTest extends TestCase
         }
     }
 
+    public function test_a_person_saves_only_the_kind_of_application_they_look_after()
+    {
+        $job = $this->createJobApplication('job');
+        $volunteer = $this->createJobApplication('volunteer');
+
+        $this->signInWithPermissions(['hr_volunteers_applications.view', 'hr_volunteers_applications.update']);
+        $this->put("/hr/recruitment/job/{$job->id}", ['action' => 'none'])->assertForbidden();
+
+        $this->signInWithPermissions(['hr_recruitment_applications.view', 'hr_recruitment_applications.update']);
+        $this->put("/hr/recruitment/job/{$volunteer->id}", ['action' => 'none'])->assertForbidden();
+        $this->put("/hr/recruitment/job/{$job->id}", ['action' => 'none'])->assertRedirect();
+    }
+
     public function test_an_interview_round_follows_the_permissions_of_its_application()
     {
         $round = $this->createRound($this->createJobApplication('job'));
