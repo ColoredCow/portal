@@ -11,6 +11,11 @@ class ReportController extends Controller
 {
     use AuthorizesRequests;
 
+    public function __construct()
+    {
+        $this->middleware('can:hr_universities_reports.view')->only(['jobWiseApplicationsData']);
+    }
+
     public function index()
     {
         $this->authorize('reports', University::class);

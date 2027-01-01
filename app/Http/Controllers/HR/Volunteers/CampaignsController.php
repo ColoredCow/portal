@@ -6,6 +6,11 @@ use App\Http\Controllers\Controller;
 
 class CampaignsController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_volunteers_campaigns.view');
+    }
+
     /**
      * Display the employee reports.
      *

@@ -8,6 +8,11 @@ use Modules\HR\Entities\HrChannel;
 
 class HrChannelController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:hr_recruitment_applications.create')->only(['store']);
+    }
+
     public function index()
     {
         return view('hr.application.create');

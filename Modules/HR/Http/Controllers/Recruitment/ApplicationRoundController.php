@@ -14,6 +14,12 @@ use Modules\HR\Http\Requests\Recruitment\ApplicationRoundRequest;
 
 class ApplicationRoundController extends Controller
 {
+    public function __construct()
+    {
+        $this->middleware('can:update,round')->only(['update']);
+        $this->middleware('can:update,applicationRound')->only(['sendMail', 'getMailContent', 'storeFollowUp']);
+    }
+
     /**
      * Update the specified resource in storage.
      *

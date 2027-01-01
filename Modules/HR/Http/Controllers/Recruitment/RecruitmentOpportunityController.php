@@ -7,6 +7,13 @@ use Modules\HR\Entities\Job;
 
 class RecruitmentOpportunityController extends JobController
 {
+    public function __construct()
+    {
+        parent::__construct();
+        $this->middleware('can:create,Modules\HR\Entities\Job')->only(['store']);
+        $this->middleware('can:update,opportunity')->only(['edit', 'update']);
+    }
+
     public function getOpportunityType()
     {
         return 'recruitment';
