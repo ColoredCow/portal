@@ -23,16 +23,14 @@ class WeeklyDoseRemovalTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
-    /** @test */
-    public function the_weekly_dose_page_is_gone()
+    public function test_the_weekly_dose_page_is_gone()
     {
         $this->signInWith(['weeklydoses.view']);
 
         $this->get('/knowledgecafe/weeklydoses')->assertNotFound();
     }
 
-    /** @test */
-    public function nobody_can_post_a_weekly_dose_through_the_api()
+    public function test_nobody_can_post_a_weekly_dose_through_the_api()
     {
         $this->postJson('/api/knowledgecafe/weeklydoses', [
             'description' => 'An article',
@@ -41,16 +39,14 @@ class WeeklyDoseRemovalTest extends TestCase
         ])->assertNotFound();
     }
 
-    /** @test */
-    public function the_knowledge_cafe_landing_page_is_gone()
+    public function test_the_knowledge_cafe_landing_page_is_gone()
     {
         $this->signInWith([]);
 
         $this->get('/knowledgecafe')->assertNotFound();
     }
 
-    /** @test */
-    public function the_knowledge_cafe_menu_only_links_to_the_library()
+    public function test_the_knowledge_cafe_menu_only_links_to_the_library()
     {
         $this->signInWith(['weeklydoses.view', 'library_books.view', 'employee_salary.view', 'employee_salary_settings.view']);
 
@@ -61,14 +57,12 @@ class WeeklyDoseRemovalTest extends TestCase
             ->assertDontSee('WeeklyDose');
     }
 
-    /** @test */
-    public function a_fresh_database_has_no_weekly_doses_table()
+    public function test_a_fresh_database_has_no_weekly_doses_table()
     {
         $this->assertFalse(Schema::hasTable('weekly_doses'));
     }
 
-    /** @test */
-    public function rolling_back_the_table_migration_recreates_an_empty_table()
+    public function test_rolling_back_the_table_migration_recreates_an_empty_table()
     {
         $migration = $this->migration('2027_01_01_130100_drop_weekly_doses_table', DropWeeklyDosesTable::class);
 
@@ -79,8 +73,7 @@ class WeeklyDoseRemovalTest extends TestCase
         $this->assertFalse(Schema::hasTable('weekly_doses'));
     }
 
-    /** @test */
-    public function the_permission_migration_deletes_only_the_weekly_dose_permission()
+    public function test_the_permission_migration_deletes_only_the_weekly_dose_permission()
     {
         $employee = Role::findOrCreate('employee', 'web');
         foreach (['weeklydoses.view', 'library_books.view'] as $permission) {
@@ -93,8 +86,7 @@ class WeeklyDoseRemovalTest extends TestCase
         $this->assertSame(['library_books.view'], $employee->fresh()->permissions->pluck('name')->all());
     }
 
-    /** @test */
-    public function rolling_back_the_permission_migration_gives_it_back_to_admin_and_employee()
+    public function test_rolling_back_the_permission_migration_gives_it_back_to_admin_and_employee()
     {
         $roles = collect(['admin', 'employee', 'intern'])->map(function ($name) {
             return Role::findOrCreate($name, 'web');

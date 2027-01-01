@@ -19,8 +19,7 @@ class SalaryHomePageTest extends TestCase
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 
-    /** @test */
-    public function it_links_to_the_salary_settings()
+    public function test_it_links_to_the_salary_settings()
     {
         $this->signInWith(['employee_salary.view', 'employee_salary_settings.view']);
 
@@ -29,8 +28,7 @@ class SalaryHomePageTest extends TestCase
             ->assertSee(route('salary.settings'));
     }
 
-    /** @test */
-    public function it_hides_the_settings_link_without_the_settings_permission()
+    public function test_it_hides_the_settings_link_without_the_settings_permission()
     {
         $this->signInWith(['employee_salary.view', 'library_books.view', 'weeklydoses.view']);
 
