@@ -225,7 +225,7 @@ class ClientService implements ClientServiceContract
         if ($data['contract_file'] ?? null) {
             $file = $data['contract_file'];
             $folder = '/clientcontract/' . date('Y') . '/' . date('m');
-            $fileName = UploadedFileType::storageName($file, $client->name . ' contract');
+            $fileName = UploadedFileType::storageName($file, UploadedFileType::PDF, $client->name . ' contract');
             $filePath = Storage::putFileAs($folder, $file, $fileName);
             $start_date = $data['start_date'] ?? null;
             $end_date = $data['end_date'] ?? null;

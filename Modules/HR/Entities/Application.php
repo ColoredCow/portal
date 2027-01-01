@@ -616,7 +616,7 @@ class Application extends Model
     public static function saveResumeFile($file)
     {
         // Each file gets its own name, so two applicants who both send "resume.pdf" keep their own.
-        return Storage::disk('local')->putFileAs(self::RESUME_FOLDER . '/' . date('Y') . '/' . date('m'), $file, UploadedFileType::storageName($file));
+        return Storage::disk('local')->putFileAs(self::RESUME_FOLDER . '/' . date('Y') . '/' . date('m'), $file, UploadedFileType::storageName($file, UploadedFileType::DOCUMENTS));
     }
 
     public function getResumeLinkAttribute()

@@ -148,7 +148,7 @@ class InvoiceController extends Controller
      */
     protected static function upload(UploadedFile $file)
     {
-        return $file->storeAs(FileHelper::getCurrentStorageDirectory(), UploadedFileType::storageName($file, 'invoice'));
+        return $file->storeAs(FileHelper::getCurrentStorageDirectory(), UploadedFileType::storageName($file, UploadedFileType::PDF, 'invoice'));
     }
 
     /**

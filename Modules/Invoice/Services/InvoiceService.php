@@ -263,7 +263,7 @@ class InvoiceService implements InvoiceServiceContract
     public function saveInvoiceFile($invoice, $file)
     {
         $folder = $this->getInvoiceFilePath($invoice);
-        $file = Storage::putFileAs($folder, $file, UploadedFileType::storageName($file, 'invoice'));
+        $file = Storage::putFileAs($folder, $file, UploadedFileType::storageName($file, UploadedFileType::PDF, 'invoice'));
         $invoice->update(['file_path' => $file]);
     }
 

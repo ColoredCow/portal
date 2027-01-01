@@ -21,6 +21,7 @@ use Modules\HR\Entities\HrChannel;
 use Modules\HR\Entities\Job;
 use Modules\HR\Events\Recruitment\ApplicationCreated;
 use Modules\Invoice\Emails\SendInvoiceMail;
+use Modules\Invoice\Emails\SendPendingInvoiceMail;
 use Modules\Invoice\Entities\Invoice;
 use Modules\Project\Entities\Project;
 use Modules\Project\Entities\ProjectContract;
@@ -38,6 +39,7 @@ class UploadedFilesTest extends TestCase
 
     private const PDF = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n";
     private const PHP = "<?php\necho 'hello';\n";
+    private const WORD_PARTS = '<Types><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
     private const GENERATED_NAME = '/^([a-z0-9-]+-)?[A-Za-z0-9]{20}\.[a-z]+$/';
 
     private $storage;
@@ -175,6 +177,28 @@ class UploadedFilesTest extends TestCase
         $this->assertEqualsCanonicalizing(['doc', 'docx'], $extensions);
     }
 
+    public function test_word_files_are_accepted_whatever_the_order_of_their_parts()
+    {
+        $file = $this->file('Resume.docx', $this->zip([
+            'docProps/app.xml' => '<Properties/>',
+            '[Content_Types].xml' => self::WORD_PARTS,
+            'word/document.xml' => '<document/>',
+        ]));
+
+        $this->assertSame('docx', UploadedFileType::extension($file, UploadedFileType::DOCUMENTS));
+    }
+
+    public function test_zip_files_named_as_office_files_are_refused()
+    {
+        $plain = $this->zip(['run.php' => self::PHP]);
+        $excel = $this->content('xlsx');
+
+        $this->assertArrayHasKey('resume_file', $this->errorsFor($this->resumeFromApi($this->file('x.docx', $plain), 'resume_file')));
+        $this->assertArrayHasKey('resume_file', $this->errorsFor($this->resumeFromApi($this->file('x.docx', $excel), 'resume_file')));
+        $this->assertArrayHasKey('excel_file', $this->errorsFor($this->applicationsImport($this->file('x.xlsx', $plain), 'excel_file')));
+        $this->assertSame([], $this->storedFiles());
+    }
+
     public function test_an_application_with_a_resume_link_and_no_file_is_accepted()
     {
         $this->resumeFromApi(null, 'resume_file', ['resume' => 'https://example.com/asha.pdf'])->assertRedirect();
@@ -222,8 +246,9 @@ class UploadedFilesTest extends TestCase
         $this->get(route('invoice.get-file', [$invoice->id, basename($invoice->file_path)]))->assertOk();
 
         $email = ['to' => 'a@example.com', 'to_name' => 'A', 'from' => 'b@example.com', 'from_name' => 'B', 'cc' => [], 'bcc' => [], 'subject' => 'Invoice', 'body' => 'Invoice'];
-        $mail = (new SendInvoiceMail($invoice, $invoice->invoice_number, $email))->build();
-        $this->assertSame("{$invoice->invoice_number}.pdf", $mail->attachments[0]['options']['as']);
+        foreach ([new SendInvoiceMail($invoice, $invoice->invoice_number, $email), new SendPendingInvoiceMail($invoice, $email)] as $mail) {
+            $this->assertSame("{$invoice->invoice_number}.pdf", $mail->build()->attachments[0]['options']['as']);
+        }
     }
 
     public function test_an_old_finance_invoice_opens_from_its_link()
@@ -250,7 +275,14 @@ class UploadedFilesTest extends TestCase
     {
         $this->expectExceptionMessage('This type of file is not allowed.');
 
-        UploadedFileType::storageName($this->file('x.pdf', self::PHP));
+        UploadedFileType::storageName($this->file('x.pdf', self::PHP), UploadedFileType::PDF);
+    }
+
+    public function test_a_name_is_never_generated_for_a_type_the_upload_does_not_accept()
+    {
+        $this->expectExceptionMessage('This type of file is not allowed.');
+
+        UploadedFileType::storageName($this->file('x.csv', "name\nAsha\n"), UploadedFileType::PDF);
     }
 
     private function resumeFromApi(?UploadedFile $file, string $field, array $data = [])
@@ -490,16 +522,25 @@ class UploadedFilesTest extends TestCase
             case 'doc':
                 return hex2bin('d0cf11e0a1b11ae1') . str_repeat("\0", 1024);
             case 'docx':
-                $path = $this->storage . '/uploads/word.docx';
-                $zip = new \ZipArchive();
-                $zip->open($path, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
-                $zip->addFromString('[Content_Types].xml', '<Types/>');
-                $zip->addFromString('_rels/.rels', '<Relationships/>');
-                $zip->addFromString('word/document.xml', '<document/>');
-                $zip->close();
-
-                return File::get($path);
+                return $this->zip([
+                    '[Content_Types].xml' => self::WORD_PARTS,
+                    '_rels/.rels' => '<Relationships/>',
+                    'word/document.xml' => '<document/>',
+                ]);
         }
+    }
+
+    private function zip(array $parts): string
+    {
+        $path = $this->storage . '/uploads/' . uniqid('', true);
+        $zip = new \ZipArchive();
+        $zip->open($path, \ZipArchive::CREATE);
+        foreach ($parts as $name => $content) {
+            $zip->addFromString($name, $content);
+        }
+        $zip->close();
+
+        return File::get($path);
     }
 
     private function errorsFor($response): array

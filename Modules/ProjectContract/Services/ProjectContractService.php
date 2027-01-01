@@ -96,7 +96,7 @@ class ProjectContractService
 
         $ProjectContractMeta->client_id = $request->get('client_id');
         $ProjectContractMeta->website_url = $validated['website_url'];
-        $ProjectContractMeta->logo_img = $logo->storeAs('contractlogo', UploadedFileType::storageName($logo), 'public');
+        $ProjectContractMeta->logo_img = $logo->storeAs('contractlogo', UploadedFileType::storageName($logo, UploadedFileType::LOGOS), 'public');
         $ProjectContractMeta->authority_name = $validated['authority_name'];
         $ProjectContractMeta->contract_date_for_signing = $validated['contract_date_for_signing'];
         $ProjectContractMeta->contract_date_for_effective = $validated['contract_date_for_effective'];

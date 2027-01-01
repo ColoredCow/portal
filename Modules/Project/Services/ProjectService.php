@@ -202,7 +202,7 @@ class ProjectService implements ProjectServiceContract
         if ($data['contract_file'] ?? null) {
             $file = $data['contract_file'];
             $folder = '/contract/' . date('Y') . '/' . date('m');
-            $fileName = UploadedFileType::storageName($file, $project->name . ' contract');
+            $fileName = UploadedFileType::storageName($file, UploadedFileType::PDF, $project->name . ' contract');
             $filePath = Storage::putFileAs($folder, $file, $fileName);
             ProjectContract::updateOrCreate(
                 ['project_id' => $project->id],
@@ -415,7 +415,7 @@ class ProjectService implements ProjectServiceContract
         if ($data['delivery_report'] ?? null) {
             $file = $data['delivery_report'];
             $folder = '/delivery_report/' . date('Y') . '/' . date('m');
-            $fileName = UploadedFileType::storageName($file, $project->name . ' delivery report');
+            $fileName = UploadedFileType::storageName($file, UploadedFileType::DOCUMENTS, $project->name . ' delivery report');
 
             return Storage::putFileAs($folder, $file, $fileName);
         }

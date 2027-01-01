@@ -42,7 +42,7 @@ class ApplicantService
         foreach ($uploadConfigs as $key=>$label) {
             if ($request->file($key)) {
                 $file = $request->file($key);
-                $extension = UploadedFileType::extension($file);
+                $extension = UploadedFileType::extension($file, UploadedFileType::SCANS);
                 abort_unless((bool) $extension, 422, 'This type of file is not allowed.');
                 $fileName = $key . (int) $request->get('hr_applicant_id') . '.' . $extension;
                 $file->move(storage_path(self::DOCUMENTS_FOLDER), $fileName);

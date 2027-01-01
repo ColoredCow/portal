@@ -5,6 +5,7 @@ namespace App\Rules;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
+use ZipArchive;
 
 /**
  * Accepts a file only when its extension is allowed and its content matches that extension.
@@ -18,18 +19,24 @@ class UploadedFileType implements Rule
     public const LOGOS = ['jpg', 'jpeg', 'png'];
     public const SPREADSHEETS = ['xlsx', 'xls', 'csv'];
 
-    /** The content types PHP reports for each extension. Some tools write Office files that it only sees as zip or OLE files. */
+    /** The content types PHP reports for each extension. It sees some Office files only as zip, OLE or unknown files. */
     private const CONTENT_TYPES = [
         'pdf' => ['application/pdf'],
         'doc' => ['application/msword', 'application/vnd.ms-office', 'application/x-ole-storage', 'application/CDFV2'],
-        'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip'],
+        'docx' => ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/zip', 'application/octet-stream'],
         'xls' => ['application/vnd.ms-excel', 'application/vnd.ms-office', 'application/x-ole-storage', 'application/CDFV2'],
-        'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'],
+        'xlsx' => ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip', 'application/octet-stream'],
         'csv' => ['text/csv', 'text/plain', 'application/csv'],
         'jpg' => ['image/jpeg'],
         'jpeg' => ['image/jpeg'],
         'png' => ['image/png'],
         'webp' => ['image/webp'],
+    ];
+
+    /** Newer Office files are zip files. Each one lists its parts, and the list names the kind of document. */
+    private const OFFICE_KINDS = [
+        'docx' => 'wordprocessingml',
+        'xlsx' => 'spreadsheetml',
     ];
 
     private $extensions;
@@ -44,7 +51,7 @@ class UploadedFileType implements Rule
      */
     public function passes($attribute, $value)
     {
-        return in_array(self::extension($value), $this->extensions, true);
+        return self::extension($value, $this->extensions) !== null;
     }
 
     public function message()
@@ -55,11 +62,12 @@ class UploadedFileType implements Rule
     /**
      * A new name for the file. It takes nothing from the name the user gave, apart from an extension checked against the content.
      *
-     * @param string $label Words that help people recognise the file, such as the project name
+     * @param array  $allowed The extensions this upload accepts
+     * @param string $label   Words that help people recognise the file, such as the project name
      */
-    public static function storageName(UploadedFile $file, string $label = ''): string
+    public static function storageName(UploadedFile $file, array $allowed, string $label = ''): string
     {
-        $extension = self::extension($file);
+        $extension = self::extension($file, $allowed);
         abort_unless((bool) $extension, 422, 'This type of file is not allowed.');
         $label = Str::limit(Str::slug($label), 60, '');
 
@@ -67,15 +75,30 @@ class UploadedFileType implements Rule
     }
 
     /**
-     * @return string|null The extension, or null when it is unknown or does not match the content
+     * @return string|null The extension, or null when it is not allowed or does not match the content
      */
-    public static function extension($file): ?string
+    public static function extension($file, array $allowed): ?string
     {
         if (! $file instanceof UploadedFile || ! $file->isValid()) {
             return null;
         }
         $extension = strtolower($file->getClientOriginalExtension());
+        $matches = in_array($extension, $allowed, true)
+            && in_array($file->getMimeType(), self::CONTENT_TYPES[$extension] ?? [], true)
+            && (! isset(self::OFFICE_KINDS[$extension]) || self::isOfficeFile($file, self::OFFICE_KINDS[$extension]));
 
-        return in_array($file->getMimeType(), self::CONTENT_TYPES[$extension] ?? [], true) ? $extension : null;
+        return $matches ? $extension : null;
+    }
+
+    private static function isOfficeFile(UploadedFile $file, string $kind): bool
+    {
+        $zip = new ZipArchive();
+        if ($zip->open($file->getPathname()) !== true) {
+            return false;
+        }
+        $parts = (string) $zip->getFromName('[Content_Types].xml', 1024 * 1024);
+        $zip->close();
+
+        return Str::contains($parts, $kind);
     }
 }
