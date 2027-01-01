@@ -458,9 +458,7 @@ Before you start following the guidelines, make sure to go through the [prerequi
 
     <img src="https://github.com/ColoredCow/portal/assets/112390100/50b338cc-ed8c-498b-b8ea-e002f451d187" width="200">
 
-    4. Select Currency Data API.
-
-       <img src="https://github.com/ColoredCow/portal/assets/112390100/6d5d3318-ab0c-4c52-8cba-37725798bfa8" width="200">
+    4. Select Exchange Rate API. It replaced Currency Data API.
 
     5. Select the Free plan.
 
