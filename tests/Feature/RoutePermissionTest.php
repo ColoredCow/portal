@@ -21,10 +21,9 @@ class RoutePermissionTest extends TestCase
 {
     use RefreshDatabase;
 
-    /** Pages for everyone who signs in: home, own profile, own settings, library and knowledge cafe. */
+    /** Pages for everyone who signs in: home, own profile, own settings and library. */
     private const OPEN_TO_ALL_STAFF = [
         'HomeController@index',
-        'KnowledgeCafe\KnowledgeCafeController@index',
         'KnowledgeCafe\Library\BookCommentController@store',
         'KnowledgeCafe\Library\BookController@addToUserWishList',
         'KnowledgeCafe\Library\BookController@bookAMonthIndex',
@@ -37,7 +36,6 @@ class RoutePermissionTest extends TestCase
         'KnowledgeCafe\Library\BookController@removeFromUserWishList',
         'KnowledgeCafe\Library\BookController@selectBookForCurrentMonth',
         'KnowledgeCafe\Library\BookController@unselectBookFromCurrentMonth',
-        'KnowledgeCafe\WeeklyDoseController@index',
         'UserBookController@booksInWishlist',
         'UserBookController@index',
         'UserController@projects',
