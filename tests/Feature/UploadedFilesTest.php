@@ -78,6 +78,16 @@ class UploadedFilesTest extends TestCase
      */
     public static function uploads(): array
     {
+        return array_map(function ($upload) {
+            return array_slice($upload, 0, 3);
+        }, self::uploadsWithLimits());
+    }
+
+    /**
+     * Every upload, with the largest size it accepts in kilobytes.
+     */
+    public static function uploadsWithLimits(): array
+    {
         return [
             'resume from the website' => ['resumeFromApi', 'resume_file', 'pdf', 5120],
             'resume added by staff' => ['resumeFromStaff', 'resume_file', 'pdf', 5120],
@@ -120,7 +130,7 @@ class UploadedFilesTest extends TestCase
         }
     }
 
-    #[DataProvider('uploads')]
+    #[DataProvider('uploadsWithLimits')]
     public function test_large_files_are_refused(string $upload, string $field, string $extension, int $limit)
     {
         $content = str_pad($this->content($extension), ($limit + 1) * 1024, "\0");

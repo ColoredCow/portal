@@ -77,7 +77,8 @@ class LoginTest extends TestCase
     {
         $this->signIn();
 
-        // The single sign-on package finishes the sign-out at this address.
-        $this->post(route('logout'))->assertRedirect('saml/logout');
+        $this->post(route('logout'))->assertRedirect('/');
+
+        $this->assertGuest();
     }
 }

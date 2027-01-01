@@ -194,12 +194,23 @@ class HiringFilesTest extends TestCase
         $this->assertCount(1, File::files($this->storage . '/app/offer-letters'));
     }
 
+    public function test_the_update_permission_alone_does_not_open_offer_letters()
+    {
+        $application = $this->createJobApplication(['offer_letter' => 'offer-letters/asha.pdf']);
+        $this->saveFile('offer-letters/asha.pdf', 'letter');
+        $this->signInWithPermissions(['hr_recruitment_applications.update']);
+
+        $this->get("/hr/recruitment/job/{$application->id}/offer-letter")->assertForbidden();
+        $this->get("/hr/recruitment/{$application->id}/get-offer-letter")->assertForbidden();
+        $this->get("/hr/recruitment/{$application->id}/save-offer-letter")->assertForbidden();
+    }
+
     public function test_hr_can_preview_an_offer_letter()
     {
         Setting::updateOrCreate(['module' => 'hr', 'setting_key' => 'offer_letter_template'], ['setting_value' => 'Welcome']);
         $application = $this->createJobApplication([]);
-        Role::firstOrCreate(['name' => 'hr-manager']);
-        $this->signIn('hr-manager');
+        $this->signInWithPermissions(['hr_recruitment_applications.update']);
+        auth()->user()->assignRole(Role::firstOrCreate(['name' => 'hr-manager']));
 
         $response = $this->get("/hr/recruitment/{$application->id}/get-offer-letter")->assertOk();
 
