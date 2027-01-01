@@ -250,17 +250,26 @@ class ProjectController extends Controller
         $this->authorize('manageStages', Project::findOrFail($request->project_id));
 
         $stageOfProject = Rule::exists('project_new_stages', 'id')->where('project_id', $request->project_id);
+        // Laravel drops the fields of a stage that have no rule here, so list each one.
         $validatedData = $request->validate([
             'project_id' => 'required|integer|exists:projects,id',
             'newStages' => 'nullable|array',
             'newStages.*.stage_name' => 'required|string',
             'newStages.*.comments' => 'nullable|string',
             'newStages.*.status' => 'nullable|string',
+            'newStages.*.start_date' => 'nullable|date',
+            'newStages.*.end_date' => 'nullable|date',
             'newStages.*.expected_end_date' => 'required|date',
             'deletedStages' => 'nullable|array',
             'deletedStages.*' => ['required', 'integer', $stageOfProject],
             'updatedStages' => 'nullable|array',
             'updatedStages.*.id' => ['required', 'integer', $stageOfProject],
+            'updatedStages.*.stage_name' => 'required|string',
+            'updatedStages.*.comments' => 'nullable|string',
+            'updatedStages.*.status' => 'nullable|string',
+            'updatedStages.*.start_date' => 'nullable|date',
+            'updatedStages.*.end_date' => 'nullable|date',
+            'updatedStages.*.expected_end_date' => 'nullable|date',
         ]);
 
         if (empty($validatedData['deletedStages']) && empty($validatedData['newStages']) && empty($validatedData['updatedStages'])) {
