@@ -46,6 +46,32 @@ class RepeatingSlotsTest extends TestCase
         $this->assertSame($expectedDates, $dates->all());
     }
 
+    #[DataProvider('slotsEndingAfterTheRepeatDate')]
+    public function test_a_slot_that_ends_after_the_repeat_date_stops_repeating($recurrence, $endTime)
+    {
+        $this->signIn();
+
+        // The listener in setUp() fails this request if the slots never stop.
+        $this->withoutExceptionHandling()->post(route('userappointmentslots.store'), [
+            'start_time' => '2027-02-01 10:00:00',
+            'end_time' => $endTime,
+            'recurrence' => $recurrence,
+            'repeat_till' => '2027-02-03',
+            'user_id' => auth()->id(),
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('appointment_slots', ['start_time' => '2027-02-01 10:00:00']);
+    }
+
+    public static function slotsEndingAfterTheRepeatDate()
+    {
+        return [
+            'daily' => ['daily', '2027-02-10 11:00:00'],
+            'weekly' => ['weekly', '2027-02-25 11:00:00'],
+            'monthly' => ['monthly', '2027-04-10 11:00:00'],
+        ];
+    }
+
     public static function repeatingSlots()
     {
         return [
