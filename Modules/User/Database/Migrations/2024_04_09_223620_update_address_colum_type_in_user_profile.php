@@ -14,7 +14,7 @@ class UpdateAddressColumTypeInUserProfile extends Migration
     public function up()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->text('address')->change();
+            $table->text('address')->nullable()->change();
         });
     }
 
@@ -26,7 +26,7 @@ class UpdateAddressColumTypeInUserProfile extends Migration
     public function down()
     {
         Schema::table('user_profiles', function (Blueprint $table) {
-            $table->string('address')->change();
+            $table->string('address')->nullable()->change();
         });
     }
 }

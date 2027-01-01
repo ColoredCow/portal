@@ -15,7 +15,7 @@ class UpdateInvoiceTableForEncryption extends Migration
     {
         Schema::table('invoices', function (Blueprint $table) {
             $table->text('amount')->change();
-            $table->text('gst')->change();
+            $table->text('gst')->nullable()->comment('Currency is always Indian Rupees for this field.')->change();
         });
     }
 
@@ -28,7 +28,7 @@ class UpdateInvoiceTableForEncryption extends Migration
     {
         Schema::table('invoices', function (Blueprint $table) {
             $table->decimal('amount', 10, 2)->change();
-            $table->decimal('gst', 10, 2)->change();
+            $table->decimal('gst', 10, 2)->nullable()->comment('Currency is always Indian Rupees for this field.')->change();
         });
     }
 }
