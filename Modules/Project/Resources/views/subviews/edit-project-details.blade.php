@@ -99,7 +99,7 @@
                             @endcan
                         </div>
                         <div class="custom-file mb-3">
-                            <input type="file" id="contract_file" name="contract_file" class="custom-file-input">
+                            <input type="file" id="contract_file" accept=".pdf" name="contract_file" class="custom-file-input">
                             <label for="contract_file" class="custom-file-label overflow-hidden">Upload New
                                 Contract</label>
                             <div class="indicator" style="margin-top: 3px">

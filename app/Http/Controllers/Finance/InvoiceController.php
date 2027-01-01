@@ -9,6 +9,7 @@ use App\Http\Requests\Finance\InvoiceRequest;
 use App\Models\Client;
 use App\Models\Finance\Invoice;
 use App\Models\ProjectStageBilling;
+use App\Rules\UploadedFileType;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Response;
@@ -147,12 +148,7 @@ class InvoiceController extends Controller
      */
     protected static function upload(UploadedFile $file)
     {
-        $fileName = $file->getClientOriginalName();
-        if ($fileName) {
-            return $file->storeAs(FileHelper::getCurrentStorageDirectory(), $fileName);
-        }
-
-        return $file->store(FileHelper::getCurrentStorageDirectory());
+        return $file->storeAs(FileHelper::getCurrentStorageDirectory(), UploadedFileType::storageName($file, UploadedFileType::PDF, 'invoice'));
     }
 
     /**

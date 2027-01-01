@@ -2,6 +2,7 @@
 
 namespace Modules\Client\Http\Requests;
 
+use App\Rules\UploadedFileType;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ClientFormsRequest extends FormRequest
@@ -115,7 +116,7 @@ class ClientFormsRequest extends FormRequest
     private function contractValidation()
     {
         return [
-            'contract_file' => 'nullable|max:5220',
+            'contract_file' => ['nullable', 'file', new UploadedFileType(UploadedFileType::PDF), 'max:10240'],
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
         ];
