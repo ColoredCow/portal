@@ -653,13 +653,10 @@
                         <tr>
                             <td><br></td>
                         </tr>
-                    </tbody>
-                    <thead>
+                        {{-- Keep this as a normal row. mPDF crashes on a second thead when the table runs over a page. --}}
                         <tr>
                             <th class="fz-16" align="left">For International Wire Transfer</th>
                         </tr>
-                    </thead>
-                    <tbody>
                         <tr>
                             <td class="w-40p">Correspondent Bank:</td>
                             <td>{{ config('invoice.finance-details.international.correspondent-bank') }}</td>

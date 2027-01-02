@@ -17,6 +17,7 @@ use Illuminate\Validation\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Client\Entities\Client;
 use Modules\Client\Entities\ClientContract;
+use Modules\Client\Entities\Country;
 use Modules\HR\Entities\Applicant;
 use Modules\HR\Entities\ApplicantMeta;
 use Modules\HR\Entities\HrChannel;
@@ -418,6 +419,8 @@ class UploadedFilesTest extends TestCase
     private function newInvoice(UploadedFile $file, string $field)
     {
         $project = $this->project();
+        $country = Country::create(['name' => 'India', 'initials' => 'IN', 'currency' => 'INR']);
+        $project->client->addresses()->create(['country_id' => $country->id]);
         $this->createInvoice($project);
 
         return Invoice::withoutEvents(function () use ($project, $file, $field) {
