@@ -83,6 +83,6 @@
 
 
 8) **Assigning Reviewers for review** : On the right hand side above 'Assignees' you can find 'Reviewers'.
-   Click on 'Reviewers' and select 'team-portal-reviewers'
-<img src="assign-reviewers.png" alt="assign-reviewers-tutorial" width="900" height="500"><br><br><br>
+   Click on 'Reviewers' and select 'team-portal'
+<br><br><br>
     
