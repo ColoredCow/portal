@@ -49,4 +49,47 @@ class BookServicesTest extends TestCase
                 && ($request['requests'][0]['features'][0]['type'] ?? null) === 'TEXT_DETECTION';
         });
     }
+
+    #[Test]
+    public function it_sends_the_api_key_in_a_header_and_keeps_it_out_of_the_url()
+    {
+        config(['constants.google.vision-api-key' => 'test-vision-key']);
+        Http::fake([
+            'vision.googleapis.com/*' => Http::response(['responses' => [[]]], 200),
+        ]);
+
+        BookServices::getISBN(UploadedFile::fake()->image('book-cover.jpg'));
+
+        Http::assertSent(function ($request) {
+            return $request->hasHeader('X-Goog-Api-Key', 'test-vision-key')
+                && ! str_contains($request->url(), 'test-vision-key');
+        });
+    }
+
+    #[Test]
+    public function it_returns_an_empty_isbn_when_google_vision_does_not_answer_in_time()
+    {
+        Http::fake([
+            'vision.googleapis.com/*' => Http::failedConnection('cURL error 28: Operation timed out'),
+        ]);
+
+        $isbn = BookServices::getISBN(UploadedFile::fake()->image('book-cover.jpg'));
+
+        $this->assertSame('', $isbn);
+    }
+
+    #[Test]
+    public function it_gives_google_vision_enough_time_to_read_a_large_photo()
+    {
+        $timeout = null;
+        Http::fake(function ($request, array $options) use (&$timeout) {
+            $timeout = $options['timeout'];
+
+            return Http::response(['responses' => [[]]], 200);
+        });
+
+        BookServices::getISBN(UploadedFile::fake()->image('book-cover.jpg'));
+
+        $this->assertGreaterThanOrEqual(30, $timeout);
+    }
 }
