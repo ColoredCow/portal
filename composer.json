@@ -74,7 +74,10 @@
       "OfficeSuite\\": "OfficeSuite/",
       "Database\\Factories\\": "database/factories/",
       "Database\\Seeders\\": "database/Seeders/"
-    }
+    },
+    "exclude-from-classmap": [
+      "Modules/*/Database/Migrations/"
+    ]
   },
   "autoload-dev": {
     "psr-4": {

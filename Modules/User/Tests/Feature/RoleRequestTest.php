@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\User\Tests\Requests;
+namespace Modules\User\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Validator;

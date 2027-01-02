@@ -31,33 +31,11 @@
                         href="{{ route('codetrek.index', $request) }}"><i class="fa fa-pie-chart"></i> Reports</a>
                 </li>
             </div>
-            <div>
-                <form action="{{ route('codetrek.index') }}" id="centreFilterForm">
-                    <div class="form-group ml-25 w-180">
-                        @can('codetrek_applicant.create')
-                            <select class="form-control bg-light" name="centre" id="centre" onchange="document.getElementById('centreFilterForm').submit();">
-                                <option value="" {{ !request()->has('centre') || empty(request()->get('centre')) ? 'selected' : '' }}>
-                                    {!! __('All Centres') !!}
-                                </option>
-                                @foreach ($centres as $centre)
-                                    <option value="{{ $centre->id }}" {{ request()->get('centre') == $centre->id ? 'selected' : '' }}>
-                                        {{ $centre->centre_name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        @endcan
-                        <input type="hidden" name="status" value="{{ $request['status'] ?? '' }}">
-                        <input type="hidden" name="name" value="{{ request()->get('name') }}">
-                        <input type="hidden" name="roundSlug" value="{{ request()->input('roundSlug') }}">
-                    </div>
-                </form>
-            </div>
             <form class="d-md-flex justify-content-between ml-md-3" action="{{ route('codetrek.index') }}">
                 <div class="d-flex justify-content-end">
                     <input type="text" name="name" class="form-control" id="name"
                         placeholder="Enter the Applicant name" value= "{{ request()->get('name') }}">
                     <input type="hidden" name="status" value="{{ $request['status'] ?? '' }}">
-                    <input type="hidden" name="centre" value="{{ request()->get('centre') }}">
                     <input type="hidden" name="roundSlug" value="{{ request()->input('roundSlug') }}">
                     <button class="btn btn-info h-40 ml-2 text-white">Search</button>
                 </div>
@@ -66,7 +44,6 @@
         <br>
         @php
             $name = request()->input('name');
-            $centre = request()->get('centre');
         @endphp
         <ul class="nav nav-pills d-flex justify-content-between">
             @if (request()->tab != 'reports')
@@ -99,7 +76,7 @@
                 </li>
                 <li class="nav-item mr-3">
                     @php
-                        $completedParams = ['name' => $name, 'centre' => $centre, 'status' => 'completed'];
+                        $completedParams = ['name' => $name, 'status' => 'completed'];
                         if (request()->has('roundSlug')) {
                             $completedParams['roundSlug'] = request()->input('roundSlug');
                         }
@@ -130,7 +107,6 @@
                         </option>
                     </select>
                     <input type="hidden" name="status" value="{{ $request['status'] ?? '' }}">
-                    <input type="hidden" name="centre" value="{{ $request['centre'] ?? '' }}">
                     <input type="hidden" name="name" value="{{ request()->get('name') }}">
                     <input type="hidden" name="roundSlug" value="{{ request()->input('roundSlug') }}">
                 </div>
@@ -150,8 +126,8 @@
                                     <span class="dropdown-item-text fz-12">Filter by status</span>
                                     @foreach (config('codetrek.rounds') as $round)
                                         @php
-                                            $targetParams = ['roundSlug' => $round['slug'], 'status' => request()->input('status'), 'centre' => request()->input('centre'),'order' => request()->input('order'),'name' => request()->input('name')];
-                                            $target = route('codetrek.index', array_merge(request()->except(['roundSlug', 'status', 'centre', 'order', 'name']), $targetParams));
+                                            $targetParams = ['roundSlug' => $round['slug'], 'status' => request()->input('status'), 'order' => request()->input('order'),'name' => request()->input('name')];
+                                            $target = route('codetrek.index', array_merge(request()->except(['roundSlug', 'status', 'order', 'name']), $targetParams));
                                         @endphp
                                         <a class="dropdown-item d-flex align-items-center" href="{{ $target }}">
                                             <span>{{ $round['label'] }}</span>
