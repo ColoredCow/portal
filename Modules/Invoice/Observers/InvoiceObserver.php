@@ -104,7 +104,11 @@ class InvoiceObserver
 
     protected function encryptValue($value)
     {
-        $result = DB::select("SELECT TO_BASE64(AES_ENCRYPT('" . $value . "', '" . config('database.connections.mysql.encryption_key') . "')) AS encrypted_value");
+        // The cast makes null encrypt as an empty text. A null binding would store null.
+        $result = DB::select(
+            'SELECT TO_BASE64(AES_ENCRYPT(?, ?)) AS encrypted_value',
+            [(string) $value, config('database.connections.mysql.encryption_key')]
+        );
 
         return $result[0]->encrypted_value;
     }
