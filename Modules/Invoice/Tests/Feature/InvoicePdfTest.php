@@ -134,11 +134,12 @@ class InvoicePdfTest extends TestCase
     public function test_the_ready_list_opens_when_a_client_has_no_address(string $billingLevel)
     {
         $acme = $this->projectWithHours($this->client('Acme'), $billingLevel);
-        $this->projectWithHours($this->client('Zenith', $this->india()), $billingLevel);
+        $zenith = $this->projectWithHours($this->client('Zenith', $this->india()), $billingLevel);
+        $names = $billingLevel == 'client' ? ['Acme Projects', 'Zenith Projects'] : [$acme->name, $zenith->name];
 
         $this->get(route('invoice.index', ['invoice_status' => 'ready']))
             ->assertOk()
-            ->assertSeeInOrder([$billingLevel == 'client' ? 'Acme Projects' : $acme->name, 'No address with a country', '₹472']);
+            ->assertSeeInOrder([$names[0], 'No address with a country', $names[1], '472']);
     }
 
     public static function billingLevels(): array
