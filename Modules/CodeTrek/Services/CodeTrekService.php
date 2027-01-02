@@ -26,7 +26,7 @@ class CodeTrekService
             $applicants = $query->orderBy('first_name');
         }
         $applicants = $query->when($search, function ($query) use ($search) {
-            return $query->whereRaw("CONCAT(first_name, ' ', last_name) LIKE '%{$search}%'");
+            return $query->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
         })
             ->paginate(config('constants.pagination_size'))
             ->appends(request()->except('page'));
@@ -34,7 +34,7 @@ class CodeTrekService
         $applicantCountData = CodeTrekApplicant::whereIn('status', ['active', 'inactive', 'completed'])
             ->with('mentor')
             ->when($search, function ($applicantCountData) use ($search) {
-                return $applicantCountData->whereRaw("CONCAT(first_name, ' ', last_name) LIKE '%{$search}%'");
+                return $applicantCountData->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             })
             ->when($roundSlug, function ($query) use ($roundSlug) {
                 return $query->where('latest_round_name', $roundSlug);

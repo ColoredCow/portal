@@ -58,6 +58,15 @@ class CodeTrekAccessTest extends TestCase
         $this->get('/codetrek?status=active&name=Asha&roundSlug=level-1&order=date')->assertOk()->assertSee('Asha');
     }
 
+    public function test_the_search_finds_a_name_with_an_apostrophe()
+    {
+        CodeTrekApplicant::factory()->create(['first_name' => 'Maya', 'last_name' => "O'Brien", 'latest_round_name' => 'level-1']);
+        $this->signInWithPermissions(['codetrek.view']);
+
+        $this->get('/codetrek?' . http_build_query(['name' => "Maya O'Brien"]))
+            ->assertOk()->assertSee('<h4>Maya', false)->assertDontSee('<h4>Asha', false);
+    }
+
     public function test_an_editor_can_edit_but_not_delete()
     {
         $id = $this->applicant->id;
