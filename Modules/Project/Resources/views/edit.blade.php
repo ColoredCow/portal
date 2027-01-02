@@ -73,7 +73,7 @@
 
 @section('vue_scripts')
     <script>
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#view_edit_project',
             data() {
                 return {
@@ -322,6 +322,6 @@
                 document.getElementById('project_type').addEventListener('change', this.handleBillingCycle);
                 this.toggleSectionsByContracts();
             }
-        });
+        }));
     </script>
 @endsection

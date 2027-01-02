@@ -3,6 +3,7 @@
     <div class="container" id="vueContainer">
         <br>
         @includeWhen(session('success'), 'toast', ['message' => session('success')])
+        @include('status', ['errors' => $errors->all()])
         <ul class="nav nav-pills mb-6">
             @php
                 $request = request()->all();
@@ -202,6 +203,12 @@
                                 @endif
                                 @php
                                     $index++;
+                                @endphp
+                                @if (! $client->country)
+                                    @include('invoice::subviews.no-address-row', ['name' => $client->name . ' Projects'])
+                                    @continue
+                                @endif
+                                @php
                                     $currencySymbol = config('constants.currency.' . $client->currency . '.symbol');
                                     if ($client->hasCustomInvoiceTemplate()) {
                                         $amount = $currencySymbol . ($client->getResourceBasedTotalAmount());
@@ -292,7 +299,12 @@
                                 @endif
                                 @php
                                     $index++;
-
+                                @endphp
+                                @if (! $project->client->country)
+                                    @include('invoice::subviews.no-address-row', ['name' => $project->name, 'client' => $project->client])
+                                    @continue
+                                @endif
+                                @php
                                     $currencySymbol = config('constants.currency.' . $project->client->currency . '.symbol');
                                     if (optional($project->client->billingDetails)->service_rate_term == config('client.service-rate-terms.per_resource.slug')) {
                                         $amount = $currencySymbol . $project->getResourceBillableAmount();

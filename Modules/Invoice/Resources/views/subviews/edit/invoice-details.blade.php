@@ -143,7 +143,7 @@
                     <div class="d-flex">
                         <label for="conversion_rate" class="w-145 mr-4"><a target="_blank" :href="url">Today's Google Conversion Rate:</a></label>
                         <input type="number" id="currentConversionRate" class="form-control ml-auto w-200 w-xl-272 bg-white" step="0.01"
-                            v-model='rate' disabled>
+                            v-model='rate' placeholder="Not available" disabled>
                     </div>
                 </div>
 
@@ -202,8 +202,6 @@
         <button type="submit" class="btn btn-primary mr-4">Save</button>
         @if (auth()->user()->can('finance_invoices.delete'))
             <span class="btn btn-danger" @click="deleteInvoice()">Delete</span>
-        @else
-            @include('errors.403')
         @endif
     </div>
 </div>
@@ -216,7 +214,7 @@
         <script>
         let bank_message_patterns = @json($bank_message_patterns);
         let currency_initials = @json($currency_initials);
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#edit_invoice_details_form',
 
             methods: {
@@ -492,6 +490,6 @@
                     return (this.amount * 0.18).toFixed(2);
                 }
             }
-        });
+        }));
     </script>
 @endsection

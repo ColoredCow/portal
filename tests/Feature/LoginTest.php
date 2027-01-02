@@ -17,7 +17,7 @@ class LoginTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
     }
 
     public function test_the_login_page_offers_google_only()
@@ -77,7 +77,8 @@ class LoginTest extends TestCase
     {
         $this->signIn();
 
-        // The single sign-on package finishes the sign-out at this address.
-        $this->post(route('logout'))->assertRedirect('saml/logout');
+        $this->post(route('logout'))->assertRedirect('/');
+
+        $this->assertGuest();
     }
 }

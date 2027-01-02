@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Route;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -15,16 +16,14 @@ class ScreenAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         Role::findOrCreate('book-manager')->givePermissionTo([
             Permission::findOrCreate('library_books.view'),
             Permission::findOrCreate('library_books.create'),
         ]);
     }
 
-    /**
-     * @dataProvider screens
-     */
+    #[DataProvider('screens')]
     public function test_a_screen_opens_only_with_its_permission(string $uri, array $permissions)
     {
         $this->signIn()->get($uri)->assertForbidden();
@@ -36,8 +35,9 @@ class ScreenAccessTest extends TestCase
     }
 
     /**
-     * @dataProvider actions
+     * Any one entry of $permissions is enough. An entry that is a list needs all its permissions together.
      */
+    #[DataProvider('actions')]
     public function test_an_action_runs_only_with_its_permission(string $method, string $uri, array $permissions)
     {
         $this->replaceActionButKeepItsChecks($method, $uri);
@@ -46,7 +46,7 @@ class ScreenAccessTest extends TestCase
         $this->signIn('book-manager')->call($method, $uri)->assertForbidden();
 
         foreach ($permissions as $permission) {
-            $this->signInWithPermissions([$permission])->call($method, $uri)->assertOk()->assertSee('action ran');
+            $this->signInWithPermissions((array) $permission)->call($method, $uri)->assertOk()->assertSee('action ran');
         }
     }
 
@@ -64,12 +64,12 @@ class ScreenAccessTest extends TestCase
         $this->signIn('book-manager')->get('/knowledgecafe/library/books')->assertOk();
     }
 
-    public function screens(): array
+    public static function screens(): array
     {
         $financeReports = ['finance_reports.view', 'finance_invoices.view'];
         $settings = ['hr_settings.view', 'nda_settings.view', 'finance_invoices_settings.view'];
 
-        return $this->nameByUri([
+        return self::nameByUri([
             ['/report', ['report.view', 'sales_reports.view']],
             ['/report/get-codetrek-report', ['codetrek.view']],
             ['/report/finance/dashboard', $financeReports],
@@ -128,7 +128,7 @@ class ScreenAccessTest extends TestCase
         ]);
     }
 
-    public function actions(): array
+    public static function actions(): array
     {
         $financeReports = ['finance_reports.view', 'finance_invoices.view'];
         $universities = ['hr_universities.update'];
@@ -136,7 +136,7 @@ class ScreenAccessTest extends TestCase
         $salary = ['employee_salary.create', 'employee_salary.update'];
         $settings = ['hr_settings.update', 'nda_settings.update', 'finance_invoices_settings.update'];
 
-        return $this->nameByUri([
+        return self::nameByUri([
             ['POST', '/report', ['report.edit']],
             ['GET', '/report/edit/1', ['report.edit']],
             ['GET', '/report/show/1', ['report.view', 'sales_reports.view']],
@@ -191,16 +191,16 @@ class ScreenAccessTest extends TestCase
             ['GET', '/salesautomation/sales-characteristic/1/edit', ['sales_automation.update']],
             ['PUT', '/salesautomation/sales-characteristic/1', ['sales_automation.update']],
             ['DELETE', '/salesautomation/sales-characteristic/1', ['sales_automation.delete']],
-            ['POST', '/codetrek', ['codetrek.view']],
-            ['POST', '/codetrek/store-feedback', ['codetrek.view']],
-            ['GET', '/codetrek/get-codetrek-applicant-feedback/1', ['codetrek.view']],
-            ['GET', '/codetrek/edit/1', ['codetrek.view']],
-            ['POST', '/codetrek/edit/1', ['codetrek.view']],
-            ['DELETE', '/codetrek/delete/1', ['codetrek.view']],
-            ['GET', '/codetrek/evaluate/1', ['codetrek.view']],
-            ['POST', '/codetrek/action/1', ['codetrek.view']],
-            ['POST', '/codetrek/update-feedback/1', ['codetrek.view']],
-            ['POST', '/codetrek/update-Status/1', ['codetrek.view']],
+            ['POST', '/codetrek', [['codetrek.view', 'codetrek_applicant.create']]],
+            ['POST', '/codetrek/store-feedback', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['GET', '/codetrek/get-codetrek-applicant-feedback/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['GET', '/codetrek/edit/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/edit/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['DELETE', '/codetrek/delete/1', [['codetrek.view', 'codetrek_applicant.delete']]],
+            ['GET', '/codetrek/evaluate/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/action/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/update-feedback/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/update-Status/1', [['codetrek.view', 'codetrek_applicant.update']]],
             ['GET', '/effort-tracking/task/1', ['projects.view']],
             ['POST', '/effort-tracking/task', ['projects.view']],
             ['PUT', '/effort-tracking/task/1', ['projects.view']],
@@ -272,7 +272,7 @@ class ScreenAccessTest extends TestCase
         });
     }
 
-    private function nameByUri(array $cases): array
+    private static function nameByUri(array $cases): array
     {
         $names = array_map(function ($case) {
             return is_array($case[1]) ? $case[0] : $case[0] . ' ' . $case[1];

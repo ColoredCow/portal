@@ -537,7 +537,7 @@ class ProjectService implements ProjectServiceContract
         if ($stage['end_date']) {
             $formattedEndDate = Carbon::parse($stage['end_date']);
             $endDate = $formattedEndDate->setTimezone(config('app.timezone'))->format(config('constants.datetime_format'));
-            $duration = Carbon::parse($stage['start_date'])->diffInSeconds($formattedEndDate);
+            $duration = (int) Carbon::parse($stage['start_date'])->diffInSeconds($formattedEndDate, true);
         }
 
         $this->createProjectStageList($stage['stage_name']);

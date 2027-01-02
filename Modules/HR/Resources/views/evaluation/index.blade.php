@@ -93,7 +93,7 @@
 
 @section('js_scripts')
 <script>
-    new Vue({
+    document.addEventListener('DOMContentLoaded', () => new Vue({
     el:'#segments_container',
 
     data() {
@@ -123,7 +123,7 @@
             $('#deleteSegmentModal').modal('show');
         }
     }
-});
+}));
 
 </script>
 

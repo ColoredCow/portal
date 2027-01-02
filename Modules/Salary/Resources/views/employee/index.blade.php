@@ -108,7 +108,7 @@
 
 @section('js_scripts')
     <script>
-        new Vue({
+        document.addEventListener('DOMContentLoaded', () => new Vue({
             el: '#employee_salary_form',
             data() {
                 return {
@@ -117,6 +117,6 @@
                     commencementDate: "{{ optional(optional($employee->getLatestSalary())->commencement_date)->format('Y-m-d') }}",
                 }
             }
-        });
+        }));
     </script>
 @endsection

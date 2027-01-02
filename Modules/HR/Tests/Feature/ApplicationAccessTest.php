@@ -18,7 +18,7 @@ class ApplicationAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
     }
 
     public function test_job_applications_follow_the_recruitment_permissions()

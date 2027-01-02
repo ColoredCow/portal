@@ -13,6 +13,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Modules\Invoice\Services\CurrencyService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 use Throwable;
 
@@ -101,9 +102,7 @@ class CurrencyServiceTest extends TestCase
         $this->assertCount(2, $this->lookups);
     }
 
-    /**
-     * @dataProvider failedAnswers
-     */
+    #[DataProvider('failedAnswers')]
     public function test_it_uses_the_default_rate_and_reports_a_failed_lookup_without_the_key(int $status, $body, string $reason)
     {
         $service = $this->serviceWithAnswers($this->answer($status, $body));
@@ -113,7 +112,7 @@ class CurrencyServiceTest extends TestCase
         $this->assertFailureReported($reason);
     }
 
-    public function failedAnswers()
+    public static function failedAnswers()
     {
         return [
             'key refused' => [401, ['success' => false, 'error' => ['code' => 101]], 'HTTP 401, error code 101'],

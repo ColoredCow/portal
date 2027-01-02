@@ -3,9 +3,22 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  # Nothing is deployed unless the malware scan passes, as on UAT. Use the same
+  # engineering-recipes commit here and in staging-deployment.yml.
+  malware-scan:
+    uses: ColoredCow/engineering-recipes/.github/workflows/malware-scan.yml@6cacdcd37818aaf183438e2b0343e9e8e2afcbaa
+    with:
+      recipes_ref: 6cacdcd37818aaf183438e2b0343e9e8e2afcbaa
+    secrets:
+      MALWARE_ALERT_WEBHOOK: ${{ secrets.MALWARE_ALERT_WEBHOOK }}
+
   build:
     name: build
+    needs: malware-scan
     runs-on: ubuntu-latest
 
     # uses GitHub environment
@@ -15,7 +28,7 @@ jobs:
     steps:
     - uses: actions/checkout@v2
     - name: Deploy to production
-      uses: appleboy/ssh-action@master
+      uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
       env:
         SSH_BUILD_DIRECTORY: ${{ secrets.SSH_BUILD_DIRECTORY }}
         SSH_POST_BUILD_SCRIPT: post_build_script.sh
@@ -23,17 +36,22 @@ jobs:
         host: ${{ secrets.SSH_HOST }}
         username: ${{ secrets.SSH_USERNAME }}
         key: ${{ secrets.SSH_PRIVATE_KEY }}
+        command_timeout: 30m
         envs: SSH_BUILD_DIRECTORY,SSH_POST_BUILD_SCRIPT
         script: |
-          cd $SSH_BUILD_DIRECTORY
+          # Stop at the first error. The site then stays in maintenance mode and
+          # the run shows as failed. Fix the cause and re-run the deploy.
+          set -e
+          cd "$SSH_BUILD_DIRECTORY"
 
           echo "Enabling maintenance mode"
-          php artisan down
+          # The old code cannot always boot on a new PHP version, so a failure
+          # here must not stop the run.
+          php artisan down || true
 
           echo "Pulling latest code"
           git checkout -f
           git pull origin main
-          php artisan migrate --force
 
           echo "Running composer"
           composer install --no-ansi --no-interaction --no-scripts --no-progress --prefer-dist --optimize-autoloader --no-dev
@@ -41,7 +59,11 @@ jobs:
 
           echo "Running npm"
           npm install
-          npm run production
+          npm run build
+
+          # After composer install, because migrations need the new packages.
+          echo "Running migrations"
+          php artisan migrate --force
 
           echo "Optimizing Laravel app"
           php artisan config:cache

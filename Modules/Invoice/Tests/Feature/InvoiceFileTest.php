@@ -13,6 +13,7 @@ use Modules\Invoice\Emails\SendPendingInvoiceMail;
 use Modules\Invoice\Entities\Invoice;
 use Modules\Project\Entities\Project;
 use Modules\User\Entities\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
@@ -25,7 +26,7 @@ class InvoiceFileTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         Storage::fake('local');
         // With no key, the portal uses the default rate and does not call the currency service.
         config(['services.currencylayer.access_key' => null, 'services.currencylayer.default_rate' => 80]);
@@ -41,9 +42,7 @@ class InvoiceFileTest extends TestCase
         $this->signInWith(['finance_invoices.view', 'finance_invoices.create', 'finance_invoices.update']);
     }
 
-    /**
-     * @dataProvider savedPaths
-     */
+    #[DataProvider('savedPaths')]
     public function test_an_edit_keeps_the_saved_file(string $path)
     {
         $invoice = $this->savedInvoice($path);
@@ -58,7 +57,7 @@ class InvoiceFileTest extends TestCase
         $this->assertSame('saved invoice', $this->openFile($invoice));
     }
 
-    public function savedPaths(): array
+    public static function savedPaths(): array
     {
         return [
             'made by the portal' => ['/invoice/2026/11/IN0120030011126.pdf'],

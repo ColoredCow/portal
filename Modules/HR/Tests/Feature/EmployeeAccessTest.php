@@ -17,7 +17,7 @@ class EmployeeAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         Permission::findOrCreate('hr_employees.view');
     }
 

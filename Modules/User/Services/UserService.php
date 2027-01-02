@@ -57,7 +57,8 @@ class UserService implements UserServiceContract
             ]);
         }
         $user = User::find($data['user_id']);
-        $roles = array_pluck($data['roles'], 'id');
+        // The page sends ids as text, and the permission package reads text as a name.
+        $roles = array_map('intval', array_pluck($data['roles'], 'id'));
 
         return $user->syncRoles($roles);
     }

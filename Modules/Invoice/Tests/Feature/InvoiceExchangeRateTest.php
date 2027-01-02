@@ -35,7 +35,7 @@ class InvoiceExchangeRateTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutMix();
+        $this->withoutVite();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
         Cache::flush();
         Storage::fake();
@@ -80,6 +80,17 @@ class InvoiceExchangeRateTest extends TestCase
             ->assertRedirect(route('invoice.index'));
 
         $this->assertWholeInvoiceSaved(105.71);
+    }
+
+    public function test_it_saves_a_foreign_invoice_without_gst()
+    {
+        $this->fakeLookup();
+
+        $this->post(route('invoice.store'), ['gst' => null] + $this->invoiceData('United States', 'USD'))
+            ->assertRedirect(route('invoice.index'));
+
+        $this->assertWholeInvoiceSaved(84.5678);
+        $this->assertNull(Invoice::first()->gst);
     }
 
     public function test_it_saves_a_swiss_franc_invoice_with_the_rate_of_the_day()

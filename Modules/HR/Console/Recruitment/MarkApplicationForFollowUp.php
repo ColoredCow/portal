@@ -49,7 +49,7 @@ class MarkApplicationForFollowUp extends Command
 
             // check if the previous round has been conducted more than 3 days ago
             $rounds = ['Trial Program', 'Team Interaction Round'];
-            if ($previousRoundConductedOn->diffInDays(now()) > 3 && ! in_array($applicationRound->round->name, $rounds)) {
+            if ((int) $previousRoundConductedOn->diffInDays(now(), true) > 3 && ! in_array($applicationRound->round->name, $rounds)) {
                 $application->tag('need-follow-up');
                 $followUpCount = $applicationRound->followUps->count();
                 if ($followUpCount < config('hr.follow-up-attempts-threshold')) {

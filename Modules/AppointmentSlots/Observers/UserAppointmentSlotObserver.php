@@ -24,15 +24,15 @@ class UserAppointmentSlotObserver
 
             switch ($userAppointmentSlot->recurrence) {
                 case 'daily':
-                    $noOfSlots = $endTime->diffInDays($repeatTill);
+                    $noOfSlots = (int) $endTime->diffInDays($repeatTill, true);
                     $duration = 'addDay';
                     break;
                 case 'weekly':
-                    $noOfSlots = $endTime->diffInWeeks($repeatTill);
+                    $noOfSlots = (int) $endTime->diffInWeeks($repeatTill, true);
                     $duration = 'addWeek';
                     break;
                 case 'monthly':
-                    $noOfSlots = $endTime->diffInMonths($repeatTill);
+                    $noOfSlots = (int) $endTime->diffInMonths($repeatTill, true);
                     $duration = 'addMonth';
                     break;
                 default:

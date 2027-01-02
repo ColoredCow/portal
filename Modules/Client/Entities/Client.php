@@ -204,7 +204,7 @@ class Client extends Model
     {
         return $endDate->addDay()->diffInDaysFiltered(function (Carbon $date) {
             return $date->isWeekday();
-        }, $startDate);
+        }, $startDate, true);
     }
 
     public function invoices()

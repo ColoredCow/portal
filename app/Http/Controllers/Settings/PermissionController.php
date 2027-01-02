@@ -41,7 +41,8 @@ class PermissionController extends Controller
             ]);
         }
         $user = User::find($validatedData['userID']);
-        $roles = array_pluck($validatedData['roles'], 'id');
+        // The page sends ids as text, and the permission package reads text as a name.
+        $roles = array_map('intval', array_pluck($validatedData['roles'], 'id'));
         $isUpdated = $user->syncRoles($roles);
 
         return response()->json(['isUpdated' => $isUpdated]);
@@ -57,7 +58,8 @@ class PermissionController extends Controller
             ]);
         }
         $role = Role::find($validatedData['roleID']);
-        $permissions = array_pluck($validatedData['permissions'], 'id');
+        // The page sends ids as text, and the permission package reads text as a name.
+        $permissions = array_map('intval', array_pluck($validatedData['permissions'], 'id'));
         $isUpdated = $role->syncPermissions($permissions);
 
         return response()->json(['isUpdated' => $isUpdated]);

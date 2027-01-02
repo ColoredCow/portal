@@ -343,7 +343,7 @@
 @endsection
 @section('vue_scripts')
 <script>
-    new Vue({
+    document.addEventListener('DOMContentLoaded', () => new Vue({
         el: '#stages_app',
         data() {
             return {
@@ -536,7 +536,7 @@
                 this.checkOverdueStatus(stage);
             });
         }
-    });
+    }));
 </script>
 
 @endsection

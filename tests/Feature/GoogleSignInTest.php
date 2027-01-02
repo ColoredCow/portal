@@ -6,6 +6,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
 use Modules\User\Entities\User;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
@@ -16,14 +17,12 @@ class GoogleSignInTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         config(['constants.gsuite.client-hd' => 'example.com']);
         Role::firstOrCreate(['name' => 'book-manager', 'guard_name' => 'web']);
     }
 
-    /**
-     * @dataProvider companyAccounts
-     */
+    #[DataProvider('companyAccounts')]
     public function test_company_account_can_sign_in(array $account)
     {
         $this->signInAs($account)->assertRedirect('home');
@@ -32,7 +31,7 @@ class GoogleSignInTest extends TestCase
         $this->assertSame(1, User::where('email', $account['email'])->count());
     }
 
-    public function companyAccounts()
+    public static function companyAccounts()
     {
         return [
             'normal' => [['email' => 'person@example.com', 'hd' => 'example.com', 'email_verified' => true]],
@@ -55,9 +54,7 @@ class GoogleSignInTest extends TestCase
         $this->assertSame(1, User::where('email', $account['email'])->count());
     }
 
-    /**
-     * @dataProvider otherAccounts
-     */
+    #[DataProvider('otherAccounts')]
     public function test_other_account_is_refused(array $account)
     {
         $this->signInAs($account)->assertRedirect('login')->assertSessionHasErrors('email');
@@ -66,7 +63,7 @@ class GoogleSignInTest extends TestCase
         $this->assertSame(0, User::where('email', $account['email'])->count());
     }
 
-    public function otherAccounts()
+    public static function otherAccounts()
     {
         return [
             'personal account' => [['email' => 'person@gmail.com', 'email_verified' => true]],

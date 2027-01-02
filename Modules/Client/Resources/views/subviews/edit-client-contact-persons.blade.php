@@ -62,7 +62,7 @@
 
 @section('js_scripts')
 <script>
-    new Vue({
+    document.addEventListener('DOMContentLoaded', () => new Vue({
         el:'#client_contact_person_form',
 
         data() {
@@ -99,6 +99,6 @@
                 this.addNewContactPerson();
             }
         }
-    })
+    }));
 </script>
 @endsection

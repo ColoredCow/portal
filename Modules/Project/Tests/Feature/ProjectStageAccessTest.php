@@ -49,6 +49,47 @@ class ProjectStageAccessTest extends TestCase
         $this->addStage($this->project)->assertOk();
     }
 
+    public function test_saving_stages_keeps_all_their_details()
+    {
+        $this->signInWithPermissions(['projects.update']);
+        $stage = ProjectStages::create(['project_id' => $this->project->id, 'stage_name' => 'Design', 'status' => 'pending']);
+        $details = [
+            'comments' => 'Approved by the client',
+            'status' => 'completed',
+            'start_date' => '2027-01-04 10:00:00',
+            'end_date' => '2027-01-05 10:00:00',
+            'expected_end_date' => '2027-01-06',
+        ];
+
+        $this->manageStages([
+            'project_id' => $this->project->id,
+            'newStages' => [['stage_name' => 'Build'] + $details],
+            'updatedStages' => [['id' => $stage->id, 'stage_name' => 'Design review'] + $details],
+        ])->assertOk();
+
+        $this->assertSame(['Design review', 'Build'], ProjectStages::orderBy('id')->pluck('stage_name')->all());
+        foreach (ProjectStages::all() as $saved) {
+            $this->assertSame('Approved by the client', $saved->comments);
+            $this->assertSame('completed', $saved->status);
+            $this->assertStringStartsWith('2027-01-04', (string) $saved->start_date);
+            $this->assertStringStartsWith('2027-01-05', (string) $saved->end_date);
+            $this->assertStringStartsWith('2027-01-06', (string) $saved->expected_end_date);
+            $this->assertEquals(24 * 60 * 60, $saved->duration);
+        }
+    }
+
+    public function test_a_stage_that_starts_and_ends_together_lasts_one_second()
+    {
+        $this->signInWithPermissions(['projects.update']);
+
+        $this->manageStages([
+            'project_id' => $this->project->id,
+            'newStages' => [['stage_name' => 'Design', 'start_date' => '2027-01-04 10:00:00', 'end_date' => '2027-01-04 10:00:00', 'expected_end_date' => '2027-01-06']],
+        ])->assertOk();
+
+        $this->assertEquals(1, ProjectStages::first()->duration);
+    }
+
     public function test_a_stage_of_another_project_stays_as_it_is()
     {
         $stage = ProjectStages::create(['project_id' => Project::factory()->create()->id, 'stage_name' => 'Design', 'status' => 'pending']);

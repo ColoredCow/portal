@@ -12,15 +12,11 @@ class CodeTrekService
     {
         $search = $data['name'] ?? null;
         $status = $data['status'] ?? 'active';
-        $centre = $data['centre'] ?? null;
         $sort = $data['order'] ?? null;
         $roundSlug = $data['roundSlug'] ?? null;
         $query = CodeTrekApplicant::where('status', $status);
         $applicants = null;
 
-        if ($centre) {
-            $applicants = $query->where('centre_id', $centre);
-        }
         if ($roundSlug) {
             $query->where('latest_round_name', $roundSlug);
         }
@@ -30,7 +26,7 @@ class CodeTrekService
             $applicants = $query->orderBy('first_name');
         }
         $applicants = $query->when($search, function ($query) use ($search) {
-            return $query->whereRaw("CONCAT(first_name, ' ', last_name) LIKE '%{$search}%'");
+            return $query->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
         })
             ->paginate(config('constants.pagination_size'))
             ->appends(request()->except('page'));
@@ -38,19 +34,14 @@ class CodeTrekService
         $applicantCountData = CodeTrekApplicant::whereIn('status', ['active', 'inactive', 'completed'])
             ->with('mentor')
             ->when($search, function ($applicantCountData) use ($search) {
-                return $applicantCountData->whereRaw("CONCAT(first_name, ' ', last_name) LIKE '%{$search}%'");
+                return $applicantCountData->whereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$search}%"]);
             })
             ->when($roundSlug, function ($query) use ($roundSlug) {
                 return $query->where('latest_round_name', $roundSlug);
             })
             ->groupBy('status')
-            ->selectRaw('count(status) as total, status');
-
-        if ($centre) {
-            $applicantCountData = $applicantCountData->where('centre_id', $centre)->get();
-        } else {
-            $applicantCountData = $applicantCountData->get();
-        }
+            ->selectRaw('count(status) as total, status')
+            ->get();
 
         $statusCounts = [
             'active' => 0,
@@ -106,7 +97,6 @@ class CodeTrekService
         $applicant->start_date = $data['start_date'];
         $applicant->graduation_year = $data['graduation_year'] ?? null;
         $applicant->university = $data['university_name'] ?? null;
-        $applicant->centre_id = $data['centre'] ?? null;
         $applicant->mentor_id = $data['mentorId'] ?? null;
         $applicant->domain_name = $data['domain'];
         $applicant->save();

@@ -29,12 +29,12 @@ class MoveJoinerDocumentsToPrivateStorage extends Migration
                 $target = $to . '/' . $file->getFilename();
                 File::exists($target) || @rename($file->getPathname(), $target);
             }
-            @rmdir($from);
+            if (@rmdir($from)) {
+                return;
+            }
         }
 
-        if (File::isDirectory($from)) {
-            throw new RuntimeException('Joiner documents were not all moved. Check the owner of the storage folder.');
-        }
+        throw new RuntimeException('Joiner documents were not all moved. Check the owner of the storage folder.');
     }
 
     /**

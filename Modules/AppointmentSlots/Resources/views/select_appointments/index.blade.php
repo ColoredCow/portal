@@ -41,7 +41,7 @@
     </script>
 
     <script >
-    new Vue({
+    document.addEventListener('DOMContentLoaded', () => new Vue({
         el: '#select_appointment_view',
 
         data() {
@@ -143,7 +143,7 @@
             this.endDate = this.calculateMaxDate(this);
             this.renderCalender(this)
         }
-    });
+    }));
 </script>
 
 @endsection

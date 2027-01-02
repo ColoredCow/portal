@@ -17,6 +17,7 @@ use Illuminate\Validation\Validator;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Client\Entities\Client;
 use Modules\Client\Entities\ClientContract;
+use Modules\Client\Entities\Country;
 use Modules\HR\Entities\Applicant;
 use Modules\HR\Entities\ApplicantMeta;
 use Modules\HR\Entities\HrChannel;
@@ -30,6 +31,7 @@ use Modules\Project\Entities\ProjectContract;
 use Modules\ProjectContract\Entities\ProjectContractMeta;
 use Modules\ProjectContract\Http\Requests\ProjectContractRequest;
 use Modules\ProjectContract\Services\ProjectContractService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -49,7 +51,7 @@ class UploadedFilesTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         $this->storage = sys_get_temp_dir() . '/uploaded-files-' . uniqid();
         $this->app->useStoragePath($this->storage . '/storage');
         config([
@@ -75,7 +77,17 @@ class UploadedFilesTest extends TestCase
     /**
      * Every upload: the field, and the extension of a normal file.
      */
-    public function uploads(): array
+    public static function uploads(): array
+    {
+        return array_map(function ($upload) {
+            return array_slice($upload, 0, 3);
+        }, self::uploadsWithLimits());
+    }
+
+    /**
+     * Every upload, with the largest size it accepts in kilobytes.
+     */
+    public static function uploadsWithLimits(): array
     {
         return [
             'resume from the website' => ['resumeFromApi', 'resume_file', 'pdf', 5120],
@@ -97,9 +109,7 @@ class UploadedFilesTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider uploads
-     */
+    #[DataProvider('uploads')]
     public function test_files_of_other_types_are_refused(string $upload, string $field, string $extension)
     {
         $normal = $this->content($extension);
@@ -121,9 +131,7 @@ class UploadedFilesTest extends TestCase
         }
     }
 
-    /**
-     * @dataProvider uploads
-     */
+    #[DataProvider('uploadsWithLimits')]
     public function test_large_files_are_refused(string $upload, string $field, string $extension, int $limit)
     {
         $content = str_pad($this->content($extension), ($limit + 1) * 1024, "\0");
@@ -134,9 +142,7 @@ class UploadedFilesTest extends TestCase
         $this->assertSame([], $this->storedFiles());
     }
 
-    /**
-     * @dataProvider uploads
-     */
+    #[DataProvider('uploads')]
     public function test_normal_files_are_stored_under_a_generated_name(string $upload, string $field, string $extension)
     {
         Excel::fake();
@@ -413,6 +419,8 @@ class UploadedFilesTest extends TestCase
     private function newInvoice(UploadedFile $file, string $field)
     {
         $project = $this->project();
+        $country = Country::create(['name' => 'India', 'initials' => 'IN', 'currency' => 'INR']);
+        $project->client->addresses()->create(['country_id' => $country->id]);
         $this->createInvoice($project);
 
         return Invoice::withoutEvents(function () use ($project, $file, $field) {

@@ -16,7 +16,7 @@ class ReportAccessTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
     }
 
     public function test_reports_ask_for_a_sign_in()

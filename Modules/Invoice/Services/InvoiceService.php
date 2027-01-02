@@ -5,13 +5,14 @@ namespace Modules\Invoice\Services;
 use App\Models\Country;
 use App\Models\Setting;
 use App\Rules\UploadedFileType;
+use App\Services\PdfService;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Client\Contracts\ClientServiceContract;
 use Modules\Client\Entities\Client;
@@ -161,6 +162,7 @@ class InvoiceService implements InvoiceServiceContract
 
     public function store($data)
     {
+        $this->checkClientHasCountry(Client::find($data['client_id']));
         $data['receivable_date'] = $data['due_on'];
         if ($data['billing_level'] == config('project.meta_keys.billing_level.value.client.key')) {
             $data['project_id'] = null;
@@ -236,7 +238,7 @@ class InvoiceService implements InvoiceServiceContract
         $body = str_replace($templateVariablesForBody['billing-person-name'], optional($invoice->client->billing_contact)->first_name, $body);
         $body = str_replace($templateVariablesForBody['invoice-number'], $invoice->invoice_number, $body);
 
-        if ($invoice->client->country->initials == 'IN') {
+        if (optional($invoice->client->country)->initials == 'IN') {
             if ($invoice->amount_paid) {
                 $body = str_replace($templateVariablesForBody['amount'], $invoice->amount_paid, $body);
             } else {
@@ -399,7 +401,7 @@ class InvoiceService implements InvoiceServiceContract
         $countryId = optional(ClientAddress::where('client_id', $clientId)->first())->country_id;
         $clientType = $countryId == 1 ? 'IN' : 'EX';
         $clientProjectId = optional(Project::find($projectId))->client_project_id;
-        $lastInvoice = optional(Invoice::where([['client_id', $clientId], ['project_id', $projectId]])->orderBy('sent_on', 'DESC')->get())->offsetGet(1);
+        $lastInvoice = optional(Invoice::where([['client_id', $clientId], ['project_id', $projectId]])->orderBy('sent_on', 'desc')->get())->offsetGet(1);
         $invoiceSequence = $lastInvoice ? (int) Str::substr($lastInvoice->invoice_number, -7, 3) + 1 : '001';
 
         return $clientType . sprintf('%03s', $client->client_id) . ($billingLevel == 'client' ? '000' : $clientProjectId) . sprintf('%03s', $invoiceSequence) . date('m', strtotime($sentDate)) . date('y', strtotime($sentDate));
@@ -409,7 +411,7 @@ class InvoiceService implements InvoiceServiceContract
     {
         $countryId = optional(ClientAddress::where('client_id', $client ? $client->id : $project->client->id)->first())->country_id;
         $clientType = $countryId == 1 ? 'IN' : 'EX';
-        $lastInvoice = Invoice::where([['client_id', $client ? $client->id : $project->client->id], ['project_id', optional($project)->id]])->orderBy('sent_on', 'DESC')->first();
+        $lastInvoice = Invoice::where([['client_id', $client ? $client->id : $project->client->id], ['project_id', optional($project)->id]])->orderBy('sent_on', 'desc')->first();
         $invoiceSequence = $lastInvoice ? (int) Str::substr($lastInvoice->invoice_number, -7, 3) + 1 : '001';
 
         return $clientType . sprintf('%03s', $client ? $client->client_id : $project->client->client_id) . ($billingLevel == 'client' ? '000' : $project->client_project_id) . sprintf('%03s', $invoiceSequence) . date('m', strtotime($sentDate)) . date('y', strtotime($sentDate));
@@ -421,6 +423,7 @@ class InvoiceService implements InvoiceServiceContract
         $clientId = $data['client_id'] ?? null;
         $client = Client::find($clientId);
         $project = Project::find($projectId);
+        $this->checkClientHasCountry($client ?: $project->client);
         $year = (int) substr($data['term'], 0, 4);
         $monthNumber = (int) substr($data['term'], 5, 2);
         $monthName = date('F', mktime(0, 0, 0, $monthNumber, 10));
@@ -432,23 +435,11 @@ class InvoiceService implements InvoiceServiceContract
             'term_start_date' => $client ? $client->getMonthStartDateAttribute(1) : $project->client->getMonthStartDateAttribute(1),
             'term_end_date' => $client ? $client->getMonthEndDateAttribute(1) : $project->client->getMonthEndDateAttribute(1),
         ];
-        $billingStartMonth = $client ? $client->getMonthStartDateAttribute(1)->format('M') : $project->client->getMonthStartDateAttribute(1)->format('M');
-        $billingStartMonthYear = $client ? $client->getMonthStartDateAttribute(1)->format('Y') : $project->client->getMonthStartDateAttribute(1)->format('Y');
-        if ($data['period_start_date'] ?? false) {
-            $billingStartMonth = Carbon::parse($data['period_start_date'])->format('M');
-        }
-
-        $billingEndMonth = $client ? $client->getMonthEndDateAttribute(1)->format('M') : $project->client->getMonthEndDateAttribute(1)->format('M');
-        $billingEndMonthYear = $client ? $client->getMonthEndDateAttribute(1)->format('Y') : $project->client->getMonthEndDateAttribute(1)->format('Y');
-        if ($data['period_end_date'] ?? false) {
-            $billingEndMonth = Carbon::parse($data['period_end_date'])->format('M');
-        }
-
-        $termText = $billingStartMonth . ' ' . $billingStartMonthYear . ' - ' . $billingEndMonth . ' ' . $billingEndMonthYear;
-
-        if ($billingStartMonth == $billingEndMonth) {
-            $termText = $monthName;
-        }
+        $termStart = Carbon::parse(($data['period_start_date'] ?? null) ?: $termPeriod['term_start_date']);
+        $termEnd = Carbon::parse(($data['period_end_date'] ?? null) ?: $termPeriod['term_end_date']);
+        $termText = $termStart->isSameMonth($termEnd)
+            ? $termStart->format('F')
+            : $termStart->format('M Y') . ' - ' . $termEnd->format('M Y');
 
         return [
             'client' => $client ?: $project->client,
@@ -620,7 +611,6 @@ class InvoiceService implements InvoiceServiceContract
         ]);
         $invoiceNumber = $data['invoiceNumber'];
         $data['invoiceNumber'] = $data['invoiceNumber'];
-        $pdf = App::make('snappy.pdf.wrapper');
         $template = config('invoice.templates.invoice.clients.' . optional($data['client'])->name) ?: 'invoice-template';
         $html = view('invoice::render.' . $template, $data)->render();
         $data['receivable_date'] = $dueOn;
@@ -659,7 +649,7 @@ class InvoiceService implements InvoiceServiceContract
         ]);
 
         $filePath = $this->getInvoiceFilePath($invoice) . '/' . $invoiceNumber . '.pdf';
-        $pdf->generateFromHtml($html, storage_path('app' . $filePath), [], true);
+        app(PdfService::class)->loadHtml($html)->save(storage_path('app' . $filePath));
         $invoice->update([
             'invoice_number' => $invoiceNumber,
             'file_path' => $filePath,
@@ -921,5 +911,17 @@ class InvoiceService implements InvoiceServiceContract
                 'Status' => $invoice->status,
             ];
         });
+    }
+
+    /**
+     * The currency and the tax of an invoice come from the country in the client's address.
+     */
+    private function checkClientHasCountry(Client $client): void
+    {
+        if (! $client->country) {
+            throw ValidationException::withMessages([
+                'client_id' => "Add an address with a country for {$client->name} before you make an invoice.",
+            ]);
+        }
     }
 }

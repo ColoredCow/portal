@@ -11,10 +11,21 @@
     "parserOptions": {
         "ecmaVersion": 12
     },
+    "globals": {
+        "$": "readonly",
+        "axios": "readonly",
+        "Chart": "readonly",
+        "Choices": "readonly",
+        "FullCalendar": "readonly",
+        "tinyMCE": "readonly",
+        "tinymce": "readonly",
+        "Vue": "readonly"
+    },
     "plugins": [
         "vue"
     ],
     "rules": {
+        "no-undef": "error",
         "indent": [
             "error",
             "tab"

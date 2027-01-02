@@ -5,6 +5,7 @@ namespace Modules\HR\Http\Controllers\Recruitment;
 use App\Helpers\FileHelper;
 use App\Models\Setting;
 use App\Models\Tag;
+use App\Services\PdfService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
@@ -26,7 +27,6 @@ use Modules\HR\Http\Requests\Recruitment\CustomApplicationMailRequest;
 use Modules\HR\Http\Requests\TeamInteractionRequest;
 use Modules\HR\Services\ApplicationService;
 use Modules\User\Entities\User;
-use niklasravnsborg\LaravelPdf\Facades\Pdf;
 
 abstract class ApplicationController extends Controller
 {
@@ -286,21 +286,21 @@ abstract class ApplicationController extends Controller
 
     public function saveOfferLetter(Application $application)
     {
+        $this->allowOnlyHiringManagers();
+
         $offer_letter_body = Setting::getOfferLetterTemplate()['body'];
         $job = $application->job;
         $applicant = $application->applicant;
-        $pdf = Pdf::loadView('hr.application.draft-joining-letter', compact('applicant', 'job', 'offer_letter_body'));
-        $fileName = FileHelper::getOfferLetterFileName($applicant, $pdf);
+        $pdf = app(PdfService::class)->loadView('hr.application.draft-joining-letter', compact('applicant', 'job', 'offer_letter_body'), 'letter');
+        $fileName = FileHelper::getOfferLetterFileName($applicant);
         FileHelper::storeOfferLetter($pdf, $fileName);
     }
 
-    public static function getOfferLetter(Application $application)
+    public function getOfferLetter(Application $application)
     {
-        $pdf = FileHelper::generateOfferLetter($application, true);
+        $this->allowOnlyHiringManagers();
 
-        return response()->json([
-            'pdf' => $pdf,
-        ]);
+        return FileHelper::generateOfferLetter($application, true);
     }
 
     /**
@@ -362,7 +362,7 @@ abstract class ApplicationController extends Controller
 
     public function viewOfferLetter(Application $application)
     {
-        abort_unless(auth()->user()->hasAnyRole(['super-admin', 'admin', 'hr-manager']), 403);
+        $this->allowOnlyHiringManagers();
 
         return FileHelper::privateFileResponse($application->offer_letter, 'Offer letter ' . $application->applicant->name);
     }
@@ -397,5 +397,10 @@ abstract class ApplicationController extends Controller
         $status = 'Successful Assigned to ' . $scheduledUser;
 
         return redirect(route('applications.job.index'))->with('status', $status);
+    }
+
+    private function allowOnlyHiringManagers(): void
+    {
+        abort_unless(auth()->user()->hasAnyRole(['super-admin', 'admin', 'hr-manager']), 403);
     }
 }

@@ -19,7 +19,7 @@ class WeeklyDoseRemovalTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->withoutMix();
+        $this->withoutVite();
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }
 

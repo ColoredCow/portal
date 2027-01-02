@@ -98,7 +98,7 @@ function effortTrackingChart() {
 		estimatedHours = $("input[name='dailyEffort']").val(),
 		datasetValue = [],
 		hoursPerDay = [];
-	hoursdIncrement = 0;
+	let hoursdIncrement = 0;
 
 	for (var i = 1; i <= totalWorkingDays; i++) {
 		hoursdIncrement += parseFloat(estimatedHours);
