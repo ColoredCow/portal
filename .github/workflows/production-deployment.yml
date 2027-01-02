@@ -3,9 +3,22 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
+  # Nothing is deployed unless the malware scan passes, as on UAT. Use the same
+  # engineering-recipes commit here and in staging-deployment.yml.
+  malware-scan:
+    uses: ColoredCow/engineering-recipes/.github/workflows/malware-scan.yml@6cacdcd37818aaf183438e2b0343e9e8e2afcbaa
+    with:
+      recipes_ref: 6cacdcd37818aaf183438e2b0343e9e8e2afcbaa
+    secrets:
+      MALWARE_ALERT_WEBHOOK: ${{ secrets.MALWARE_ALERT_WEBHOOK }}
+
   build:
     name: build
+    needs: malware-scan
     runs-on: ubuntu-latest
 
     # uses GitHub environment
@@ -15,7 +28,7 @@ jobs:
     steps:
     - uses: actions/checkout@v2
     - name: Deploy to production
-      uses: appleboy/ssh-action@master
+      uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
       env:
         SSH_BUILD_DIRECTORY: ${{ secrets.SSH_BUILD_DIRECTORY }}
         SSH_POST_BUILD_SCRIPT: post_build_script.sh
