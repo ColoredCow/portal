@@ -13,6 +13,7 @@ class CodeTrekApplicantRoundDetailController extends Controller
     protected $service;
     public function __construct(CodeTrekRoundDetailService $service)
     {
+        $this->middleware('can:codetrek.view');
         $this->middleware('can:codetrek_applicant.update');
         $this->service = $service;
     }

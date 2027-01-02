@@ -49,6 +49,21 @@ class CodeTrekAccessTest extends TestCase
         $this->assertSame('First feedback', $this->roundDetail->fresh()->feedback);
     }
 
+    public function test_the_other_permissions_do_not_work_without_the_view_permission()
+    {
+        $id = $this->applicant->id;
+        $this->signInWithPermissions(['codetrek_applicant.create', 'codetrek_applicant.update', 'codetrek_applicant.delete']);
+
+        $this->get('/codetrek')->assertForbidden();
+        $this->post('/codetrek', $this->applicantForm())->assertForbidden();
+        $this->get("/codetrek/edit/$id")->assertForbidden();
+        $this->post("/codetrek/update-Status/$id", ['action' => 'inactive'])->assertForbidden();
+        $this->delete("/codetrek/delete/$id")->assertForbidden();
+
+        $this->assertSame(1, CodeTrekApplicant::count());
+        $this->assertSame('active', $this->applicant->fresh()->status);
+    }
+
     public function test_the_list_opens_for_people_who_can_add_applicants()
     {
         $this->signInWithPermissions(['codetrek.view', 'codetrek_applicant.create']);

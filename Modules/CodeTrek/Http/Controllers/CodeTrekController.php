@@ -17,7 +17,7 @@ class CodeTrekController extends Controller
 
     public function __construct(CodeTrekService $service)
     {
-        $this->middleware('can:codetrek.view')->only(['index']);
+        $this->middleware('can:codetrek.view');
         $this->middleware('can:codetrek_applicant.create')->only(['store']);
         $this->middleware('can:codetrek_applicant.update')->only(['edit', 'update', 'evaluate', 'storeCodeTrekApplicantFeedback', 'getCodeTrekApplicantFeedback']);
         $this->middleware('can:codetrek_applicant.delete')->only(['delete']);

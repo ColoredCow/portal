@@ -34,6 +34,9 @@ class ScreenAccessTest extends TestCase
         }
     }
 
+    /**
+     * Any one entry of $permissions is enough. An entry that is a list needs all its permissions together.
+     */
     #[DataProvider('actions')]
     public function test_an_action_runs_only_with_its_permission(string $method, string $uri, array $permissions)
     {
@@ -43,7 +46,7 @@ class ScreenAccessTest extends TestCase
         $this->signIn('book-manager')->call($method, $uri)->assertForbidden();
 
         foreach ($permissions as $permission) {
-            $this->signInWithPermissions([$permission])->call($method, $uri)->assertOk()->assertSee('action ran');
+            $this->signInWithPermissions((array) $permission)->call($method, $uri)->assertOk()->assertSee('action ran');
         }
     }
 
@@ -188,16 +191,16 @@ class ScreenAccessTest extends TestCase
             ['GET', '/salesautomation/sales-characteristic/1/edit', ['sales_automation.update']],
             ['PUT', '/salesautomation/sales-characteristic/1', ['sales_automation.update']],
             ['DELETE', '/salesautomation/sales-characteristic/1', ['sales_automation.delete']],
-            ['POST', '/codetrek', ['codetrek_applicant.create']],
-            ['POST', '/codetrek/store-feedback', ['codetrek_applicant.update']],
-            ['GET', '/codetrek/get-codetrek-applicant-feedback/1', ['codetrek_applicant.update']],
-            ['GET', '/codetrek/edit/1', ['codetrek_applicant.update']],
-            ['POST', '/codetrek/edit/1', ['codetrek_applicant.update']],
-            ['DELETE', '/codetrek/delete/1', ['codetrek_applicant.delete']],
-            ['GET', '/codetrek/evaluate/1', ['codetrek_applicant.update']],
-            ['POST', '/codetrek/action/1', ['codetrek_applicant.update']],
-            ['POST', '/codetrek/update-feedback/1', ['codetrek_applicant.update']],
-            ['POST', '/codetrek/update-Status/1', ['codetrek_applicant.update']],
+            ['POST', '/codetrek', [['codetrek.view', 'codetrek_applicant.create']]],
+            ['POST', '/codetrek/store-feedback', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['GET', '/codetrek/get-codetrek-applicant-feedback/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['GET', '/codetrek/edit/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/edit/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['DELETE', '/codetrek/delete/1', [['codetrek.view', 'codetrek_applicant.delete']]],
+            ['GET', '/codetrek/evaluate/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/action/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/update-feedback/1', [['codetrek.view', 'codetrek_applicant.update']]],
+            ['POST', '/codetrek/update-Status/1', [['codetrek.view', 'codetrek_applicant.update']]],
             ['GET', '/effort-tracking/task/1', ['projects.view']],
             ['POST', '/effort-tracking/task', ['projects.view']],
             ['PUT', '/effort-tracking/task/1', ['projects.view']],
