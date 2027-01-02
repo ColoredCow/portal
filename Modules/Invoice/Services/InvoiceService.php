@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use Modules\Client\Contracts\ClientServiceContract;
 use Modules\Client\Entities\Client;
@@ -161,6 +162,7 @@ class InvoiceService implements InvoiceServiceContract
 
     public function store($data)
     {
+        $this->checkClientHasCountry(Client::find($data['client_id']));
         $data['receivable_date'] = $data['due_on'];
         if ($data['billing_level'] == config('project.meta_keys.billing_level.value.client.key')) {
             $data['project_id'] = null;
@@ -421,6 +423,7 @@ class InvoiceService implements InvoiceServiceContract
         $clientId = $data['client_id'] ?? null;
         $client = Client::find($clientId);
         $project = Project::find($projectId);
+        $this->checkClientHasCountry($client ?: $project->client);
         $year = (int) substr($data['term'], 0, 4);
         $monthNumber = (int) substr($data['term'], 5, 2);
         $monthName = date('F', mktime(0, 0, 0, $monthNumber, 10));
@@ -432,23 +435,11 @@ class InvoiceService implements InvoiceServiceContract
             'term_start_date' => $client ? $client->getMonthStartDateAttribute(1) : $project->client->getMonthStartDateAttribute(1),
             'term_end_date' => $client ? $client->getMonthEndDateAttribute(1) : $project->client->getMonthEndDateAttribute(1),
         ];
-        $billingStartMonth = $client ? $client->getMonthStartDateAttribute(1)->format('M') : $project->client->getMonthStartDateAttribute(1)->format('M');
-        $billingStartMonthYear = $client ? $client->getMonthStartDateAttribute(1)->format('Y') : $project->client->getMonthStartDateAttribute(1)->format('Y');
-        if ($data['period_start_date'] ?? false) {
-            $billingStartMonth = Carbon::parse($data['period_start_date'])->format('M');
-        }
-
-        $billingEndMonth = $client ? $client->getMonthEndDateAttribute(1)->format('M') : $project->client->getMonthEndDateAttribute(1)->format('M');
-        $billingEndMonthYear = $client ? $client->getMonthEndDateAttribute(1)->format('Y') : $project->client->getMonthEndDateAttribute(1)->format('Y');
-        if ($data['period_end_date'] ?? false) {
-            $billingEndMonth = Carbon::parse($data['period_end_date'])->format('M');
-        }
-
-        $termText = $billingStartMonth . ' ' . $billingStartMonthYear . ' - ' . $billingEndMonth . ' ' . $billingEndMonthYear;
-
-        if ($billingStartMonth == $billingEndMonth) {
-            $termText = $monthName;
-        }
+        $termStart = Carbon::parse(($data['period_start_date'] ?? null) ?: $termPeriod['term_start_date']);
+        $termEnd = Carbon::parse(($data['period_end_date'] ?? null) ?: $termPeriod['term_end_date']);
+        $termText = $termStart->isSameMonth($termEnd)
+            ? $termStart->format('F')
+            : $termStart->format('M Y') . ' - ' . $termEnd->format('M Y');
 
         return [
             'client' => $client ?: $project->client,
@@ -920,5 +911,17 @@ class InvoiceService implements InvoiceServiceContract
                 'Status' => $invoice->status,
             ];
         });
+    }
+
+    /**
+     * The currency and the tax of an invoice come from the country in the client's address.
+     */
+    private function checkClientHasCountry(Client $client): void
+    {
+        if (! $client->country) {
+            throw ValidationException::withMessages([
+                'client_id' => "Add an address with a country for {$client->name} before you make an invoice.",
+            ]);
+        }
     }
 }
