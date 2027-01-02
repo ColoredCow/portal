@@ -95,15 +95,19 @@
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary save-btn">Save</button>
-                    <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#confirm-delete">Delete</button>
+                    @can('codetrek_applicant.delete')
+                        <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#confirm-delete">Delete</button>
+                    @endcan
                 </div>
         </form>
-                @include('component.delete-modal', [
-                    'modalId' => 'confirm-delete',
-                    'title' => 'Confirm Delete',
-                    'body' => 'Are you sure you want to remove this applicant?',
-                    'action' => route('codetrek.delete', $applicant)
+                @can('codetrek_applicant.delete')
+                    @include('component.delete-modal', [
+                        'modalId' => 'confirm-delete',
+                        'title' => 'Confirm Delete',
+                        'body' => 'Are you sure you want to remove this applicant?',
+                        'action' => route('codetrek.delete', $applicant)
                     ])
+                @endcan
     </div>
 </div>
 @endsection
