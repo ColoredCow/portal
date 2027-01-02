@@ -14,7 +14,7 @@
     }
   ],
   "require": {
-    "php": "^8.3",
+    "php": "^8.4",
     "ext-gd": "*",
     "aws/aws-sdk-php": "^3.121",
     "bordoni/phpass": "dev-main",
@@ -27,7 +27,7 @@
     "laravel/tinker": "^3.0",
     "laravel/ui": "^4.0",
     "maatwebsite/excel": "^3.1",
-    "mpdf/mpdf": "^8.3",
+    "mpdf/mpdf": "^8.4",
     "nesbot/carbon": "^3.8",
     "nwidart/laravel-modules": "^13.0",
     "owen-it/laravel-auditing": "^14.0",

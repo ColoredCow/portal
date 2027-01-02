@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use GuzzleHttp\Client;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class BookServices
@@ -48,12 +49,21 @@ class BookServices
     {
         $apiKey = config('constants.google.vision-api-key');
 
-        $response = Http::timeout(5)->post('https://vision.googleapis.com/v1/images:annotate?key=' . $apiKey, [
-            'requests' => [[
-                'image' => ['content' => base64_encode(file_get_contents($file->path()))],
-                'features' => [['type' => 'TEXT_DETECTION', 'maxResults' => 100]],
-            ]],
-        ]);
+        try {
+            // The key goes in a header, because error messages and logs include the URL.
+            $response = Http::withHeaders(['X-Goog-Api-Key' => $apiKey])
+                ->timeout(30)
+                ->post('https://vision.googleapis.com/v1/images:annotate', [
+                    'requests' => [[
+                        'image' => ['content' => base64_encode(file_get_contents($file->path()))],
+                        'features' => [['type' => 'TEXT_DETECTION', 'maxResults' => 100]],
+                    ]],
+                ]);
+        } catch (ConnectionException $exception) {
+            \Log::warning('Google Vision API did not respond', ['error' => $exception->getMessage()]);
+
+            return '';
+        }
 
         if ($response->failed()) {
             \Log::warning('Google Vision API error', ['status' => $response->status(), 'body' => $response->body()]);

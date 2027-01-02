@@ -145,10 +145,11 @@ return [
         'expiration_time' => \DateInterval::createFromDateString('24 hours'),
 
         /*
-         * The cache key used to store all permissions.
+         * The cache key used to store all permissions. Version 3 of the package used
+         * 'spatie.permission.cache' with a different format, so this name must differ.
          */
 
-        'key' => 'spatie.permission.cache',
+        'key' => 'spatie.permission.cache.v6',
 
         /*
          * You may optionally indicate a specific cache driver to use for permission and
