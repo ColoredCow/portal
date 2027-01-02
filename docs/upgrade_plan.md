@@ -289,7 +289,7 @@ Each phase closes with **two gates** — automated first, then manual.
 Because staging has proven the entire chain, production goes from Laravel 8 → 13 — **OS, DB, and code together — in one maintenance window**. No incremental production deploys.
 
 **Pre-cutover checklist**
-- [ ] Server has PHP 8.3 + extensions installed **side-by-side** with 7.4.
+- [ ] Server has PHP 8.5 (8.4 is the minimum) + extensions installed **side-by-side** with 7.4.
 - [ ] MySQL 8 validated by **both** the portal and the platform team (or scheduled as step 3 below).
 - [ ] Node 24 on the build host; deploy workflow uses Vite (`npm ci && npm run build`).
 - [ ] **Full DB backup/snapshot** ready; release tagged; feature freeze on `main` during the window.
@@ -299,7 +299,7 @@ Because staging has proven the entire chain, production goes from Laravel 8 → 
 1. `php artisan down` (maintenance mode).
 2. Final DB backup/snapshot.
 3. MySQL 5.7 → 8.0 cutover (if not already migrated ahead of the window).
-4. Switch PHP-FPM + CLI + cron + supervisor to **8.3**.
+4. Switch PHP-FPM + CLI + cron + supervisor to **8.5** (8.4 is the minimum).
 5. Deploy the upgrade branch; `composer install --no-dev --optimize-autoloader`.
 6. `npm ci && npm run build` (Vite).
 7. `php artisan migrate --force`.
